@@ -1,0 +1,7 @@
+# Phrases Whisper hallucinates over silence in Russian: one regular expression per line.
+# Usage: python3 check.py --lang ru --phrases hallucinations-ru.txt
+продолжение следует
+редактор субтитров
+субтитры (?:сделал|создавал|подготовил)
+спасибо за просмотр
+подписывайтесь

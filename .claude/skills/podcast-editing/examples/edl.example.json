@@ -1,0 +1,43 @@
+{
+ "_note": "Example build settings for build.py (source: a 1920x1080 Zoom gallery recording, two 16:9 tiles side by side). plan.py writes keep. Times are in seconds of the source recording. Every path and name here is an example: put your own.",
+ "src": "~/Movies/my-podcast/01-guest/source.mp4",
+ "words": "~/Movies/my-podcast/01-guest/words-final.json",
+ "words_offset": 0,
+ "name": "my-podcast-01",
+ "out_dir": "out",
+ "teaser": [[1805.40, 1822.92]],
+ "keep": [[131.20, 412.36], [419.02, 1288.10]],
+ "card_sec": 3.52,
+ "mp3_gap_sec": 2.0,
+ "card": {"image": "~/Movies/my-podcast/brand/title-card-01.png"},
+ "card_music": {
+  "file": "~/Movies/my-podcast/brand/theme.mp3",
+  "start": 0,
+  "end": 3.5,
+  "fade_out_at": 2.6,
+  "rel_db": -2,
+  "mp3": {"end": 2.0, "fade_out_at": 1.4}
+ },
+ "mp3_cover": "~/Movies/my-podcast/brand/cover-01.jpg",
+ "mp3_tags": {"title": "01. Guest Name - topic of the episode", "artist": "My Podcast", "album": "My Podcast", "genre": "Podcast", "track": "1"},
+ "audio_pre": "highpass=f=70,acompressor=threshold=0.0794:ratio=3:attack=8:release=200:knee=6",
+ "video_limit": 0.75,
+ "mp3_limit": 0.794,
+ "max_tp": -1.0,
+ "fixes": [
+  ["Jane Exampel", "Jane Example"],
+  ["Acme books", "Acme Books"],
+  ["^Thanks for watching\\.?$", ""]
+ ],
+ "layout": {
+  "font": "~/Library/Fonts/Montserrat-SemiBold.ttf",
+  "label_size": 34,
+  "left_name": "Host Name",
+  "right_name": "Guest Name"
+ },
+ "zones": [
+  {"from": 0, "to": 140.36, "left": [40, 270, 479, 539], "right": [1202, 270, 479, 539]},
+  {"from": 140.36, "to": 99999, "left": [240, 270, 479, 539], "right": [1202, 270, 479, 539]}
+ ],
+ "vbitrate": "6M"
+}

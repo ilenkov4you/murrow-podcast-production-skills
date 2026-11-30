@@ -1,0 +1,17 @@
+{
+ "_note": "Example cut plan for plan.py. Times are in seconds of the source recording. Paths: absolute or relative to the current directory, except edl (next to this file).",
+ "words": "words-final.json",
+ "audio": "interview-16k.wav",
+ "audio_offset": 125.0,
+ "start": 131.20,
+ "end": 3262.48,
+ "edl": "edl.json",
+ "pause_min": 1.6,
+ "pause_keep": 0.35,
+ "quiet_db": -42,
+ "cuts": [
+  {"from": 412.36, "to": 419.02, "why": "false start: the guest restarts the sentence \"When I first...\" after the host's interruption"},
+  {"from": 1288.10, "to": 1301.54, "why": "technical: \"can you hear me? the sound dropped\""},
+  {"from": 2950.74, "to": 2957.30, "why": "promo code read twice, the second take is kept"}
+ ]
+}
