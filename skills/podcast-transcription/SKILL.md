@@ -7,7 +7,7 @@ compatibility: Python 3.10+ (setup.sh installs 3.12 with uv) and ffmpeg. macOS (
 
 # Transcribing podcasts and talks
 
-The path from a link to a formatted text: download the audio, transcribe it with local Whisper, read the raw text in full and format it by the rules. The scripts are in `scripts/` next to this file (below `<skill>` is `${CLAUDE_SKILL_DIR}`); all working files (audio, raw transcripts, logs) go to the cache folder: `~/Library/Caches/podcast-transcription/` on macOS, `~/.cache/podcast-transcription/` on Linux and Windows, or the `PODCAST_CACHE` environment variable (`scripts/common.sh`). Below `<cache>` is that folder. Only the formatted text goes into the repository.
+The path from a link to a formatted text: download the audio, transcribe it with local Whisper, read the raw text in full and format it by the rules. The scripts are in `scripts/` next to this file (below `<skill>` is the folder of this SKILL.md: Claude Code fills it in as `${CLAUDE_SKILL_DIR}`, other agents give it when they load the skill); all working files (audio, raw transcripts, logs) go to the cache folder: `~/Library/Caches/podcast-transcription/` on macOS, `~/.cache/podcast-transcription/` on Linux and Windows, or the `PODCAST_CACHE` environment variable (`scripts/common.sh`). Below `<cache>` is that folder. Only the formatted text goes into the repository.
 
 ## Before you start
 
