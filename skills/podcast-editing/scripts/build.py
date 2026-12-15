@@ -130,7 +130,7 @@ def music_clip(tag, target, lim):
 
 
 def audio():
-    lo = min(s for s, e in teaser + keep) - 1
+    lo = max(0, min(s for s, e in teaser + keep) - 1)
     hi = max(e for s, e in teaser + keep) + 1
     raw = os.path.join(OUT, "src-audio.wav")
     if not os.path.exists(raw) or E.get("_audio_range") != [lo, hi]:
