@@ -1,9 +1,9 @@
-# Podcast editor for Claude Code
+# Podcast editor for Claude Code and other coding agents
 
-[![smoke test](https://github.com/ilenkov4you/claude-podcast-editor/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/claude-podcast-editor/actions/workflows/smoke.yml)
+[![smoke test](https://github.com/ilenkov4you/podcast-editor/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/podcast-editor/actions/workflows/smoke.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Claude Code skills and an agent that turn a raw conversation recording into a finished podcast episode: a Whisper transcript with word timestamps, cuts planned by reading the text, an mp3 at broadcast loudness, and, if you want them, a 16:9 video, subtitles and vertical clips. Plus free local transcription of any podcast or talk. Runs on macOS, Linux and Windows.
+Agent skills that turn a raw conversation recording into a finished podcast episode: a Whisper transcript with word timestamps, cuts planned by reading the text, an mp3 at broadcast loudness, and, if you want them, a 16:9 video, subtitles and vertical clips. Plus free local transcription of any podcast or talk. For Claude Code as a plugin with a background agent, and for GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`. Runs on macOS, Linux and Windows.
 
 The audio side works with any recording. The video side expects a Zoom recording of two people side by side.
 
@@ -16,40 +16,45 @@ The audio side works with any recording. The video side expects a Zoom recording
 - **Vertical 9:16 clips** with burned-in subtitles and a hook title.
 - **Texts**: a description with chapters and the books or links mentioned, a transcript with speakers and timestamps (speakers come from Zoom's separate audio tracks, if you record them), and `editing.md` with every cut, the reason for it and a "What to check" list for the human.
 
-On a real 52-minute episode this took about an hour of Claude's work and an hour of machine time on a MacBook Air M1, with no input from the host until the final listen. The skills are used to produce the Russian-language book podcast "Fabrika Knig" (https://fabrikaknig.com).
+On a real 52-minute episode this took about an hour of Claude Code's work and an hour of machine time on a MacBook Air M1, with no input from the host until the final listen. The skills are used to produce the Russian-language book podcast "Fabrika Knig" (https://fabrikaknig.com).
 
 ## Why it works this way
 
-Editing a conversation by hand means listening to the whole recording in an audio editor, marking slips and pauses, setting loudness, laying in the music, exporting, and doing it all again when something changes. Here Claude does the mechanics from text:
+Editing a conversation by hand means listening to the whole recording in an audio editor, marking slips and pauses, setting loudness, laying in the music, exporting, and doing it all again when something changes. Here the agent does the mechanics from text:
 
 - cuts are decided by reading the transcript, each with a reason, and every cut boundary is moved to the quietest point nearby;
 - the build is a script driven by a json "recipe", so a change of music, title card or a returned piece is a rebuild in minutes, and every version of the episode can be rebuilt from Git;
 - the checks a human tends to skip are scripted: lost speech in the transcript, loudness and true peak of each file, picture-to-sound sync after every cut.
 
-The human keeps the decisions: format, music, disputed cuts. Claude writes them into "What to check" instead of deciding.
+The human keeps the decisions: format, music, disputed cuts. The agent writes them into "What to check" instead of deciding.
 
 ## Install
 
-As a Claude Code plugin (two skills and the agent):
+**Claude Code**, as a plugin (two skills and the agent):
 
 ```
-/plugin install podcast-editor --marketplace ilenkov4you/claude-podcast-editor
+/plugin install podcast-editor --marketplace ilenkov4you/podcast-editor
 ```
 
-On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/claude-podcast-editor`, then `/plugin install podcast-editor@podcast-editor`.
+On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/podcast-editor`, then `/plugin install podcast-editor@podcast-editor`.
 
-Other ways:
+**GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`**, the two skills:
 
-- Skills only, for Claude Code or another agent that reads `SKILL.md`: `npx skills add ilenkov4you/claude-podcast-editor`.
-- By hand: copy `skills/podcast-editing` and `skills/podcast-transcription` into `~/.claude/skills/` (or `.claude/skills/` of a project) and `agents/podcast-editor.md` into `~/.claude/agents/`. The skills work without the agent; the agent keeps hours of Whisper and ffmpeg output out of your main session.
+```
+npx skills add ilenkov4you/podcast-editor
+```
 
-Then install the environment once. Ask Claude Code "Set up the podcast transcription environment", or run `setup.sh` from the `podcast-transcription` skill yourself (`sh skills/podcast-transcription/scripts/setup.sh` in a clone of this repository). It puts Python 3.12, Whisper, yt-dlp and ffmpeg into `~/.local/whisper-env` without Homebrew, apt or admin rights. The first transcription downloads the Whisper model (about 1.5 GB).
+It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The `podcast-editor` agent is for Claude Code only; other agents run the same steps in their main session. Checked on macOS with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0: each found the skills, installed the environment and built the mp3 of a short recording by itself.
+
+By hand: copy `skills/podcast-editing` and `skills/podcast-transcription` into `~/.claude/skills/` (or `.claude/skills/` of a project, or your agent's skills folder) and `agents/podcast-editor.md` into `~/.claude/agents/`. The skills work without the agent; the agent keeps hours of Whisper and ffmpeg output out of your main session.
+
+Then install the environment once. Ask the agent "Set up the podcast transcription environment", or run `setup.sh` from the `podcast-transcription` skill yourself (`sh skills/podcast-transcription/scripts/setup.sh` in a clone of this repository). It puts Python 3.12, Whisper, yt-dlp and ffmpeg into `~/.local/whisper-env` without Homebrew, apt or admin rights. The first transcription downloads the Whisper model (about 1.5 GB).
 
 There are no hooks to install.
 
 ## Use
 
-Ask Claude Code, for example:
+Ask the agent, for example:
 
 > Edit episode 3. Source ~/Movies/my-podcast/03-jane/zoom.mp4, the conversation starts at 2:05. Format: audio and video, plus three vertical clips. Language: en. Names for Whisper: Jane Example, Acme Books, The Paper Garden. Title card ~/Movies/my-podcast/brand/card-03.png, music ~/Movies/my-podcast/brand/theme.mp3.
 
@@ -121,7 +126,7 @@ tests/smoke.py                the whole chain on a short speech file; GitHub Act
 - The video layout is fixed: a Zoom recording of two people side by side, each tile cropped to 8:9 for the 16:9 video and to 9:8 for vertical clips stacked on top of each other. One speaker or three and more need changes in `build.py` and `shorts.py`. Audio-only episodes have no such limit.
 - Speakers are told apart only with Zoom's separate audio tracks ("Record a separate audio file for each participant"); `speakers.py` handles two. Audio processing is a high-pass filter, an optional compressor, loudness and a limiter, without noise reduction.
 - Video is 25 fps; loudness targets are -16 LUFS for the mp3 and -14 LUFS for the video, set in the code.
-- Claude can't hear the result: the music, the joins and disputed cuts need a human listen, and the skill always asks for one.
+- The agent can't hear the result: the music, the joins and disputed cuts need a human listen, and the skill always asks for one.
 - The built-in list of phrases Whisper hallucinates over silence is English; for other languages add your own with `check.py --phrases` (a ready list for Russian: `skills/podcast-transcription/hallucinations-ru.txt`).
 - Download audio only from sources you have the right to use.
 
