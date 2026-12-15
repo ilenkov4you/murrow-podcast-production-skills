@@ -1,6 +1,6 @@
-# Podcast Editor
+# Murrow: podcast editor skills
 
-[![smoke test](https://github.com/ilenkov4you/podcast-editor/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/podcast-editor/actions/workflows/smoke.yml)
+[![smoke test](https://github.com/ilenkov4you/murrow-podcast-editor-skills/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/murrow-podcast-editor-skills/actions/workflows/smoke.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Turns a raw recording into a finished episode: transcript, cuts and a ready mp3. Works in Claude Code, GitHub Copilot and other AI agents.
@@ -35,15 +35,15 @@ The human keeps the decisions: format, music, disputed cuts. The agent writes th
 **Claude Code**, as a plugin (two skills and the agent):
 
 ```
-/plugin install podcast-editor --marketplace ilenkov4you/podcast-editor
+/plugin install podcast-editor --marketplace ilenkov4you/murrow-podcast-editor-skills
 ```
 
-On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/podcast-editor`, then `/plugin install podcast-editor@podcast-editor`.
+On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/murrow-podcast-editor-skills`, then `/plugin install podcast-editor@podcast-editor`.
 
 **GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`**, the two skills:
 
 ```
-npx skills add ilenkov4you/podcast-editor
+npx skills add ilenkov4you/murrow-podcast-editor-skills
 ```
 
 It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The `podcast-editor` agent is for Claude Code only; other agents run the same steps in their main session. Checked on macOS with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0: each found the skills, installed the environment and built the mp3 of a short recording by itself.
