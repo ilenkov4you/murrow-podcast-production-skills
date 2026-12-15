@@ -1,90 +1,132 @@
-# claude-podcast-editor
+# Podcast editor for Claude Code
 
-Claude Code skills and an agent that edit a podcast episode recorded in Zoom: a Whisper transcript with word timestamps, cuts planned by reading the text, an mp3 at broadcast loudness, and, if you want them, a 16:9 video, subtitles and vertical clips. Plus free local transcription of any podcast or talk on a Mac.
+[![smoke test](https://github.com/ilenkov4you/claude-podcast-editor/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/claude-podcast-editor/actions/workflows/smoke.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## What problem it solves
+Claude Code skills and an agent that turn a raw conversation recording into a finished podcast episode: a Whisper transcript with word timestamps, cuts planned by reading the text, an mp3 at broadcast loudness, and, if you want them, a 16:9 video, subtitles and vertical clips. Plus free local transcription of any podcast or talk. Runs on macOS, Linux and Windows.
 
-Editing a conversation podcast by hand means listening to the whole recording in an audio editor, marking slips and pauses, setting loudness, laying in the music, exporting, and doing it all again when something changes. Here Claude does the mechanics from text:
+The audio side works with any recording. The video side expects a Zoom recording of two people side by side.
+
+![From a recording to an episode: transcript, cut plan, build, checks](docs/pipeline.svg)
+
+## What you get from one recording
+
+- **An mp3** at -16 LUFS with a true peak under -1 dBTP: teaser, title music, the conversation with slips and long pauses cut, cover art and tags.
+- **A 16:9 video** at -14 LUFS from a Zoom recording: both speakers side by side with name labels, the same cuts, a title card; `.srt` subtitles; a sync check of picture against sound after every cut.
+- **Vertical 9:16 clips** with burned-in subtitles and a hook title.
+- **Texts**: a description with chapters and the books or links mentioned, a transcript with speakers and timestamps (speakers come from Zoom's separate audio tracks, if you record them), and `editing.md` with every cut, the reason for it and a "What to check" list for the human.
+
+On a real 52-minute episode this took about an hour of Claude's work and an hour of machine time on a MacBook Air M1, with no input from the host until the final listen. The skills are used to produce the Russian-language book podcast "Fabrika Knig" (https://fabrikaknig.com).
+
+## Why it works this way
+
+Editing a conversation by hand means listening to the whole recording in an audio editor, marking slips and pauses, setting loudness, laying in the music, exporting, and doing it all again when something changes. Here Claude does the mechanics from text:
 
 - cuts are decided by reading the transcript, each with a reason, and every cut boundary is moved to the quietest point nearby;
 - the build is a script driven by a json "recipe", so a change of music, title card or a returned piece is a rebuild in minutes, and every version of the episode can be rebuilt from Git;
 - the checks a human tends to skip are scripted: lost speech in the transcript, loudness and true peak of each file, picture-to-sound sync after every cut.
 
-The human keeps the decisions: format, music, disputed cuts. Claude writes them into a "What to check" list instead of deciding.
+The human keeps the decisions: format, music, disputed cuts. Claude writes them into "What to check" instead of deciding.
 
-It is used to produce the Russian-language book podcast "Fabrika Knig" (https://fabrikaknig.com).
+## Install
 
-## What's inside
+As a Claude Code plugin (two skills and the agent):
 
 ```
-.claude/
-  skills/
-    podcast-editing/          the editing procedure (SKILL.md) and its scripts
-      scripts/
-        trw.py                Whisper transcript with word timestamps
-        gaps.py               finds speech Whisper lost after long pauses
-        regap.py              re-transcribes those places and patches the words in
-        text_out.py           conversation as text: in source time (to read) or in episode time (for the transcript)
-        plan.py               cut plan (plan.json) -> kept pieces, boundaries snapped to silence, long pauses shortened
-        build.py              mp3, 16:9 video, .srt subtitles, timemap.json from edl.json
-        shorts.py             vertical 9:16 clips with burned-in subtitles and a hook title
-        jumps.py              finds Zoom layout changes over every frame
-        tiles.py              measures Zoom tile rectangles in a frame
-        sync.py               checks picture-to-sound sync of the finished video against the source
-      examples/               filled-in plan.json, edl.json and shorts.json (all names and paths are placeholders)
-    podcast-transcription/    download, transcribe, check and format any podcast or talk
-      scripts/
-        setup.sh              installs mlx-whisper, yt-dlp and ffmpeg into ~/.local/whisper-env
-        fetch.sh              downloads audio from YouTube, a podcast page or a direct link
-        run.sh, queue.sh      background transcription queue that survives the end of a Claude session
-        status.sh, wait.sh    progress and a wait for background notification
-        tr.py                 transcribes one file (phrase timestamps)
-        check.py              finds loops, gaps, wrong language and hallucinated phrases
-        paragraphs.py         joins a raw transcript into readable paragraphs
-        timecodes.py          snaps the timestamps of a formatted transcript to the recording
-  agents/
-    podcast-editor.md         runs the editing mechanics of one episode in the background
+/plugin install podcast-editor --marketplace ilenkov4you/claude-podcast-editor
 ```
 
-How the editing goes:
+On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/claude-podcast-editor`, then `/plugin install podcast-editor@podcast-editor`.
+
+Other ways:
+
+- Skills only, for Claude Code or another agent that reads `SKILL.md`: `npx skills add ilenkov4you/claude-podcast-editor`.
+- By hand: copy `skills/podcast-editing` and `skills/podcast-transcription` into `~/.claude/skills/` (or `.claude/skills/` of a project) and `agents/podcast-editor.md` into `~/.claude/agents/`. The skills work without the agent; the agent keeps hours of Whisper and ffmpeg output out of your main session.
+
+Then install the environment once. Ask Claude Code "Set up the podcast transcription environment", or run `setup.sh` from the `podcast-transcription` skill yourself (`sh skills/podcast-transcription/scripts/setup.sh` in a clone of this repository). It puts Python 3.12, Whisper, yt-dlp and ffmpeg into `~/.local/whisper-env` without Homebrew, apt or admin rights. The first transcription downloads the Whisper model (about 1.5 GB).
+
+There are no hooks to install.
+
+## Use
+
+Ask Claude Code, for example:
+
+> Edit episode 3. Source ~/Movies/my-podcast/03-jane/zoom.mp4, the conversation starts at 2:05. Format: audio and video, plus three vertical clips. Language: en. Names for Whisper: Jane Example, Acme Books, The Paper Garden. Title card ~/Movies/my-podcast/brand/card-03.png, music ~/Movies/my-podcast/brand/theme.mp3.
+
+> Transcribe these three episodes of a podcast and format them by transcripts/RULES.md: <links>
+
+## What you need
+
+- **macOS, Linux or Windows.** Transcription uses mlx-whisper on a Mac with Apple Silicon and faster-whisper everywhere else; `setup.sh` picks one. On Windows, Claude Code runs the scripts in Git Bash, which it needs anyway; WSL works too.
+- **Python 3** only to bootstrap (or [uv](https://docs.astral.sh/uv/) instead). `setup.sh` installs everything else.
+- **Optional: an NVIDIA GPU** with CUDA 12 and cuDNN 9. faster-whisper then transcribes on the GPU and the video is encoded with NVENC; without one, both run on the CPU.
+- **Font files** (.ttf or .otf) for name labels, a text title card and clip subtitles; their paths are settings.
+- **Disk space** for the source recording and the builds: an hour of 1080p Zoom video plus builds is a few GB.
+- To use your own ffmpeg, set the `FFMPEG` environment variable; it needs libmp3lame, libass, freetype and an H.264 encoder.
+
+Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (without it Whisper detects the language); the model is `--model` or `WHISPER_MODEL` (large-v3-turbo by default, `small` or `medium` on a slow CPU); the video encoder is chosen by itself and can be forced with `VIDEO_ENCODER`. The format of `plan.json`, `edl.json` and `shorts.json` is in the header of each script and in `examples/`.
+
+## Speed
+
+- Mac with Apple Silicon, mlx-whisper, large-v3-turbo: 0.9 to 2.4 times faster than real time on a MacBook Air M1 with 8 GB, depending on what else is running. Video is encoded by the Mac's hardware encoder.
+- Linux and Windows with an NVIDIA GPU: faster-whisper and NVENC, see [faster-whisper's benchmarks](https://github.com/SYSTRAN/faster-whisper#benchmark).
+- CPU only: the large model is slow on a CPU, so the skills ask Claude to estimate the time from the first 10 minutes; `--model small` trades accuracy on names for speed. Video is encoded with libx264 (`X264_PRESET=veryfast` makes it faster).
+
+## How the editing goes
 
 1. `trw.py` -> `words.json`; `gaps.py` and `regap.py` -> `words-final.json` with lost speech restored.
 2. Claude reads the conversation (`text_out.py source`) and writes `plan.json`: start, end and every cut with a reason. `plan.py` turns it into the list of kept pieces in `edl.json`.
 3. `build.py` builds the mp3 (and the video, subtitles and `timemap.json`); `shorts.py` builds the clips.
-4. Checks: length, loudness and peak of each file, frame count, `sync.py`. Texts: `editing.md` (cut table and "What to check"), `description.md` with chapters, `shorts.md`, `episode-text.md` for the formatted transcript.
+4. Checks: length, loudness and peak of each file, frame count, `sync.py`. Texts: `editing.md` (cut table and "What to check"), `description.md` with chapters, `shorts.md`, and the transcript (`speakers.py` with separate tracks).
 
-## How to install
+## What's inside
 
-1. Copy `.claude/skills/podcast-editing` and `.claude/skills/podcast-transcription` into the `.claude/skills/` folder of your project (or of `~/.claude/` to have them in every project).
-2. Copy `.claude/agents/podcast-editor.md` into `.claude/agents/` the same way. The skill works without the agent too; the agent keeps hours of Whisper and ffmpeg output out of your main session.
-3. Install the environment once: `sh .claude/skills/podcast-transcription/scripts/setup.sh`. The first transcription downloads the Whisper model (about 1.5 GB).
-
-There are no hooks to install.
-
-Then ask Claude Code, for example: "Edit episode 3. Source ~/Movies/my-podcast/03-jane/zoom.mp4, the conversation starts at 2:05. Format: audio and video, plus three vertical clips. Language: en. Names for Whisper: Jane Example, Acme Books, The Paper Garden. Title card ~/Movies/my-podcast/brand/card-03.png, music ~/Movies/my-podcast/brand/theme.mp3."
-
-## What you need
-
-- A Mac with Apple Silicon (M1 or later). Transcription uses mlx-whisper, the video encoder is `h264_videotoolbox`, and long jobs are kept alive with `caffeinate`. A MacBook Air M1 with 8 GB of memory is enough.
-- `python3` to bootstrap. `setup.sh` installs uv, Python 3.12, mlx-whisper, yt-dlp and an ffmpeg build from imageio-ffmpeg (with libass, freetype and libmp3lame) into `~/.local/whisper-env`, no Homebrew needed. To use your own ffmpeg instead, set the `FFMPEG` environment variable; it needs libmp3lame, libass, freetype and VideoToolbox.
-- Claude Code.
-- Font files (.ttf or .otf) for name labels, the text title card and clip subtitles; their paths are settings.
-- Disk space for the source recording and the builds (an hour of 1080p Zoom video plus builds is a few GB).
-
-Settings: the transcription language is `--lang <code>` or the `WHISPER_LANG` environment variable (without it Whisper detects the language); `plan.json`, `edl.json` and `shorts.json` are described in the header of each script and in `examples/`.
+```
+.claude-plugin/               plugin.json and marketplace.json
+skills/
+  podcast-editing/            the editing procedure (SKILL.md) and its scripts
+    scripts/
+      trw.py                  Whisper transcript with word timestamps
+      gaps.py                 finds speech Whisper lost after long pauses
+      regap.py                re-transcribes those places and patches the words in
+      text_out.py             conversation as text: in source time (to read) or in episode time (for the transcript)
+      plan.py                 cut plan (plan.json) -> kept pieces, boundaries snapped to silence, long pauses shortened
+      build.py                mp3, 16:9 video, .srt subtitles, timemap.json from edl.json
+      shorts.py               vertical 9:16 clips with burned-in subtitles and a hook title
+      speakers.py             speakers from Zoom's separate audio tracks -> transcript with names and timestamps
+      jumps.py                finds Zoom layout changes over every frame
+      tiles.py                measures Zoom tile rectangles in a frame
+      sync.py                 checks picture-to-sound sync of the finished video against the source
+      bg.sh, bgwait.sh        long jobs in the background that survive the end of a Claude session
+      whisper_backend.py      mlx-whisper or faster-whisper, whichever the machine runs
+      video_codec.py          videotoolbox, NVENC or libx264, whichever works
+    examples/                 filled-in plan.json, edl.json and shorts.json (all names and paths are placeholders)
+  podcast-transcription/      download, transcribe, check and format any podcast or talk
+    scripts/
+      setup.sh                installs Python, Whisper, yt-dlp and ffmpeg into ~/.local/whisper-env
+      fetch.sh                downloads audio from YouTube, a podcast page or a direct link
+      run.sh, queue.sh        background transcription queue that survives the end of a Claude session
+      status.sh, wait.sh      progress and a wait for the background job
+      tr.py                   transcribes one file (phrase timestamps)
+      check.py                finds loops, gaps, wrong language and hallucinated phrases
+      paragraphs.py           joins a raw transcript into readable paragraphs
+      timecodes.py            snaps the timestamps of a formatted transcript to the recording
+agents/
+  podcast-editor.md           runs the editing mechanics of one episode in the background
+tests/smoke.py                the whole chain on a short speech file; GitHub Actions runs it on Linux, Windows and macOS
+```
 
 ## Limitations
 
-- macOS on Apple Silicon only.
-- The video layout is fixed: a Zoom recording of two people side by side, each tile cropped to 8:9 for the 16:9 video and to 9:8 for vertical clips stacked on top of each other. One speaker or three and more need changes in `build.py` and `shorts.py`.
-- One shared audio track: speakers are not separated, and audio processing is a high-pass filter, an optional compressor, loudness and a limiter, without noise reduction.
+- The video layout is fixed: a Zoom recording of two people side by side, each tile cropped to 8:9 for the 16:9 video and to 9:8 for vertical clips stacked on top of each other. One speaker or three and more need changes in `build.py` and `shorts.py`. Audio-only episodes have no such limit.
+- Speakers are told apart only with Zoom's separate audio tracks ("Record a separate audio file for each participant"); `speakers.py` handles two. Audio processing is a high-pass filter, an optional compressor, loudness and a limiter, without noise reduction.
 - Video is 25 fps; loudness targets are -16 LUFS for the mp3 and -14 LUFS for the video, set in the code.
 - Claude can't hear the result: the music, the joins and disputed cuts need a human listen, and the skill always asks for one.
-- The built-in list of phrases Whisper hallucinates over silence is English; for other languages add your own with `check.py --phrases` (a ready list for Russian: `.claude/skills/podcast-transcription/hallucinations-ru.txt`).
+- The built-in list of phrases Whisper hallucinates over silence is English; for other languages add your own with `check.py --phrases` (a ready list for Russian: `skills/podcast-transcription/hallucinations-ru.txt`).
 - Download audio only from sources you have the right to use.
 
 Built with Claude Code by Dmitrii Ilenkov — https://ilenkov.com
 
 ## License
 
-MIT, see [LICENSE](LICENSE). mlx-whisper, yt-dlp and ffmpeg are installed separately by `setup.sh` under their own licenses and are not part of this repository.
+MIT, see [LICENSE](LICENSE). Whisper (mlx-whisper or faster-whisper), yt-dlp and ffmpeg are installed separately by `setup.sh` under their own licenses and are not part of this repository.

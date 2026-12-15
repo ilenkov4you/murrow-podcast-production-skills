@@ -1,0 +1,34 @@
+{
+  "name": "podcast-editor",
+  "owner": {
+    "name": "Dmitrii Ilenkov",
+    "url": "https://github.com/ilenkov4you"
+  },
+  "metadata": {
+    "description": "Podcast editing skills and agent for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "podcast-editor",
+      "source": "./",
+      "description": "Edit a podcast episode with Claude Code: Whisper transcript with word timestamps, cuts planned by reading the text, loudness to standard, an mp3 with title music and cover, and optionally a 16:9 video from a Zoom recording, subtitles and vertical clips. Plus transcription of other people's podcasts and talks. macOS, Linux and Windows.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Dmitrii Ilenkov"
+      },
+      "license": "MIT",
+      "category": "media",
+      "keywords": [
+        "podcast",
+        "audio",
+        "video",
+        "whisper",
+        "ffmpeg",
+        "transcription",
+        "editing",
+        "subtitles",
+        "zoom"
+      ]
+    }
+  ]
+}

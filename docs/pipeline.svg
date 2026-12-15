@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>From a recording to an episode: transcript, cut plan, build, checks</title>
+  <rect width="960" height="300" rx="14" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#8a94a6"/>
+    </marker>
+  </defs>
+  <g font-size="15" fill="#1f2933">
+    <rect x="20" y="46" width="160" height="124" rx="10" fill="#f3f5f8" stroke="#c9d1dc"/>
+    <text x="100" y="78" text-anchor="middle" font-weight="600">Recording</text>
+    <text x="100" y="104" text-anchor="middle" font-size="13" fill="#52606d">any audio, or a Zoom</text>
+    <text x="100" y="122" text-anchor="middle" font-size="13" fill="#52606d">video of two people</text>
+    <text x="100" y="146" text-anchor="middle" font-size="13" fill="#52606d">+ separate tracks</text>
+
+    <rect x="210" y="46" width="160" height="124" rx="10" fill="#eef4ff" stroke="#a9c1f0"/>
+    <text x="290" y="78" text-anchor="middle" font-weight="600">Transcript</text>
+    <text x="290" y="104" text-anchor="middle" font-size="13" fill="#52606d">Whisper with word</text>
+    <text x="290" y="122" text-anchor="middle" font-size="13" fill="#52606d">timestamps, lost</text>
+    <text x="290" y="140" text-anchor="middle" font-size="13" fill="#52606d">speech restored</text>
+
+    <rect x="400" y="46" width="160" height="124" rx="10" fill="#eef4ff" stroke="#a9c1f0"/>
+    <text x="480" y="78" text-anchor="middle" font-weight="600">Cut plan</text>
+    <text x="480" y="104" text-anchor="middle" font-size="13" fill="#52606d">Claude reads the text,</text>
+    <text x="480" y="122" text-anchor="middle" font-size="13" fill="#52606d">every cut has a reason,</text>
+    <text x="480" y="140" text-anchor="middle" font-size="13" fill="#52606d">snapped to silence</text>
+
+    <rect x="590" y="46" width="160" height="124" rx="10" fill="#eef4ff" stroke="#a9c1f0"/>
+    <text x="670" y="78" text-anchor="middle" font-weight="600">Build</text>
+    <text x="670" y="104" text-anchor="middle" font-size="13" fill="#52606d">mp3 -16 LUFS, 16:9</text>
+    <text x="670" y="122" text-anchor="middle" font-size="13" fill="#52606d">video -14 LUFS,</text>
+    <text x="670" y="140" text-anchor="middle" font-size="13" fill="#52606d">subtitles, 9:16 clips</text>
+
+    <rect x="780" y="46" width="160" height="124" rx="10" fill="#eef4ff" stroke="#a9c1f0"/>
+    <text x="860" y="78" text-anchor="middle" font-weight="600">Checks and texts</text>
+    <text x="860" y="104" text-anchor="middle" font-size="13" fill="#52606d">loudness, true peak,</text>
+    <text x="860" y="122" text-anchor="middle" font-size="13" fill="#52606d">picture sync; chapters,</text>
+    <text x="860" y="140" text-anchor="middle" font-size="13" fill="#52606d">transcript, cut table</text>
+  </g>
+  <g stroke="#8a94a6" stroke-width="2" marker-end="url(#a)">
+    <line x1="182" y1="108" x2="206" y2="108"/>
+    <line x1="372" y1="108" x2="396" y2="108"/>
+    <line x1="562" y1="108" x2="586" y2="108"/>
+    <line x1="752" y1="108" x2="776" y2="108"/>
+  </g>
+  <rect x="210" y="210" width="730" height="62" rx="10" fill="#fff8ec" stroke="#efcf94"/>
+  <text x="230" y="236" font-size="15" font-weight="600" fill="#1f2933">The host decides</text>
+  <text x="230" y="258" font-size="13" fill="#52606d">format, title card, music and disputed cuts; Claude lists them under "What to check" and asks for a listen before release</text>
+  <g stroke="#efcf94" stroke-width="2" stroke-dasharray="5 4">
+    <line x1="480" y1="172" x2="480" y2="208"/>
+    <line x1="670" y1="172" x2="670" y2="208"/>
+    <line x1="860" y1="172" x2="860" y2="208"/>
+  </g>
+</svg>

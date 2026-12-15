@@ -1,0 +1,54 @@
+name: smoke test
+
+# Installs the environment with setup.sh and runs tests/smoke.py (Whisper, mp3, video, subtitles, a vertical clip)
+# on Linux, Windows and macOS: mlx-whisper on Apple Silicon and faster-whisper elsewhere.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Linux, os: ubuntu-latest, backend: ""}
+          - {name: Windows, os: windows-latest, backend: ""}
+          - {name: macOS (mlx-whisper), os: macos-latest, backend: ""}
+          - {name: macOS (faster-whisper), os: macos-latest, backend: faster}
+    defaults:
+      run:
+        shell: bash
+    env:
+      WHISPER_MODEL: tiny
+      WHISPER_BACKEND: ${{ matrix.backend }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the environment (setup.sh)
+        run: sh skills/podcast-transcription/scripts/setup.sh
+      - name: Speech sample
+        run: curl -sSfL -o jfk.flac https://github.com/openai/whisper/raw/main/tests/jfk.flac
+      - name: Smoke test
+        run: |
+          PY=~/.local/whisper-env/bin/python
+          [ -x ~/.local/whisper-env/Scripts/python.exe ] && PY=~/.local/whisper-env/Scripts/python.exe
+          "$PY" tests/smoke.py jfk.flac "$RUNNER_TEMP/smoke"
+      - name: Transcription queue (fetch.sh, run.sh, wait.sh, check.py)
+        run: |
+          PY=~/.local/whisper-env/bin/python
+          [ -x ~/.local/whisper-env/Scripts/python.exe ] && PY=~/.local/whisper-env/Scripts/python.exe
+          S=skills/podcast-transcription/scripts
+          export PODCAST_CACHE="$RUNNER_TEMP/cache"
+          mkdir -p "$PODCAST_CACHE/audio"
+          FF=$(ls ~/.local/whisper-env/*/ffmpeg* | head -1)
+          "$FF" -hide_banner -loglevel error -i jfk.flac "$PODCAST_CACHE/audio/sample.mp3"
+          sh $S/run.sh --lang en
+          sh $S/wait.sh sample
+          cat "$PODCAST_CACHE/jobs/queue.log"
+          test -s "$PODCAST_CACHE/raw/sample.json"
+          "$PY" $S/check.py sample || true
+          "$PY" $S/paragraphs.py "$PODCAST_CACHE/raw/sample.json" "$RUNNER_TEMP/sample.txt"
+          cat "$RUNNER_TEMP/sample.txt"

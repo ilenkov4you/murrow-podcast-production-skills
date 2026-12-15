@@ -1,0 +1,23 @@
+{
+  "name": "podcast-editor",
+  "version": "1.1.0",
+  "description": "Edit a podcast episode with Claude Code: Whisper transcript with word timestamps, cuts planned by reading the text, loudness to standard, an mp3 with title music and cover, and optionally a 16:9 video from a Zoom recording, subtitles and vertical clips. Plus transcription of other people's podcasts and talks. macOS, Linux and Windows.",
+  "author": {
+    "name": "Dmitrii Ilenkov",
+    "url": "https://github.com/ilenkov4you"
+  },
+  "homepage": "https://github.com/ilenkov4you/claude-podcast-editor",
+  "repository": "https://github.com/ilenkov4you/claude-podcast-editor",
+  "license": "MIT",
+  "keywords": [
+    "podcast",
+    "audio",
+    "video",
+    "whisper",
+    "ffmpeg",
+    "transcription",
+    "editing",
+    "subtitles",
+    "zoom"
+  ]
+}
