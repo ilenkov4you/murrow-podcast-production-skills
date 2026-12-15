@@ -7,7 +7,7 @@
 NAME="$1"; shift
 [ -n "$NAME" ] && [ -n "$1" ] || { echo "usage: sh bg.sh <name> <command> [args ...]"; exit 1; }
 if command -v caffeinate >/dev/null 2>&1; then set -- caffeinate -i "$@"
-elif command -v systemd-inhibit >/dev/null 2>&1 && systemd-inhibit --list >/dev/null 2>&1; then
+elif command -v systemd-inhibit >/dev/null 2>&1 && systemd-inhibit --what=idle:sleep --who=podcast-editing --why=check true >/dev/null 2>&1; then
   set -- systemd-inhibit --what=idle:sleep --who=podcast-editing --why="$NAME" "$@"
 fi
 if command -v setsid >/dev/null 2>&1; then set -- setsid "$@"
