@@ -1,9 +1,11 @@
-# Podcast editor for Claude Code and other coding agents
+# Podcast Editor
 
 [![smoke test](https://github.com/ilenkov4you/podcast-editor/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/podcast-editor/actions/workflows/smoke.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Agent skills that turn a raw conversation recording into a finished podcast episode: a Whisper transcript with word timestamps, cuts planned by reading the text, an mp3 at broadcast loudness, and, if you want them, a 16:9 video, subtitles and vertical clips. Plus free local transcription of any podcast or talk. For Claude Code as a plugin with a background agent, and for GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`. Runs on macOS, Linux and Windows.
+Turns a raw recording into a finished episode: transcript, cuts and a ready mp3. Works in Claude Code, GitHub Copilot and other AI agents.
+
+If you want them, also a 16:9 video, subtitles and vertical clips, and free local transcription of any podcast or talk. Runs on macOS, Linux and Windows. In Claude Code it installs as a plugin with a background agent; GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md` get the two skills.
 
 The audio side works with any recording. The video side expects a Zoom recording of two people side by side.
 

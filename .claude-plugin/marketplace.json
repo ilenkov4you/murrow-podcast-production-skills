@@ -11,7 +11,7 @@
     {
       "name": "podcast-editor",
       "source": "./",
-      "description": "Edit a podcast episode with Claude Code: Whisper transcript with word timestamps, cuts planned by reading the text, loudness to standard, an mp3 with title music and cover, and optionally a 16:9 video from a Zoom recording, subtitles and vertical clips. Plus transcription of other people's podcasts and talks. macOS, Linux and Windows.",
+      "description": "Turns a raw recording into a finished episode: transcript, cuts and a ready mp3. Works in Claude Code, GitHub Copilot and other AI agents.",
       "version": "1.1.0",
       "author": {
         "name": "Dmitrii Ilenkov"
