@@ -3,9 +3,9 @@
 [![smoke test](https://github.com/ilenkov4you/murrow-podcast-editor-skills/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/murrow-podcast-editor-skills/actions/workflows/smoke.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Turns a raw recording into a finished episode: transcript, cuts and a ready mp3. Works in Claude Code, GitHub Copilot and other AI agents.
+From guest research to a published episode: a guest brief and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.
 
-If you want them, also a 16:9 video, subtitles and vertical clips, and free local transcription of any podcast or talk. Runs on macOS, Linux and Windows. In Claude Code it installs as a plugin with a background agent; GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md` get the two skills.
+If you want them, also a 16:9 video, subtitles and vertical clips, and free local transcription of any podcast or talk. Runs on macOS, Linux and Windows. In Claude Code it installs as a plugin with two background agents; GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md` get the four skills.
 
 https://github.com/user-attachments/assets/640ff4a7-92ce-4718-96d7-851810721260
 
@@ -24,6 +24,11 @@ The audio side works with any recording. The video side expects a Zoom recording
 
 On a real 52-minute episode this took about an hour of Claude Code's work and an hour of machine time on a MacBook Air M1, with no input from the host until the final listen. The skills are used to produce the Russian-language book podcast "Fabrika Knig" (https://fabrikaknig.com).
 
+## Before the recording and after the edit
+
+- **Guest prep** (`podcast-guest-prep`): notes on the guest from their books, site, interviews and appearances on other podcasts, with every number dated and every fact linked; a run sheet for the host with blocks on disputed points, the show's regular segment and a finale that returns to the opening; questions about choices the guest has already made instead of "what would you do if", checked by a script in English and Russian; a message and a document for the guest with the questions and a recording checklist, as drafts the host sends.
+- **Release** (`podcast-release`): checks before the release (the final file, the episode number by the feed, the guest's consent); the upload on Spotify for Creators or Podster through the browser, kept as a draft until the host says "yes"; a check of the RSS feed against the mp3 (size, length, number); the episode's links in Apple Podcasts, Spotify and Pocket Casts; a note to the guest and short announcements as drafts. On any other hosting the host uploads, and the checks work with any RSS feed.
+
 ## Why it works this way
 
 Editing a conversation by hand means listening to the whole recording in an audio editor, marking slips and pauses, setting loudness, laying in the music, exporting, and doing it all again when something changes. Here the agent does the mechanics from text:
@@ -36,7 +41,7 @@ The human keeps the decisions: format, music, disputed cuts. The agent writes th
 
 ## Install
 
-**Claude Code**, as a plugin (two skills and the agent):
+**Claude Code**, as a plugin (four skills and two agents):
 
 ```
 /plugin install podcast-editor --marketplace ilenkov4you/murrow-podcast-editor-skills
@@ -44,15 +49,15 @@ The human keeps the decisions: format, music, disputed cuts. The agent writes th
 
 On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/murrow-podcast-editor-skills`, then `/plugin install podcast-editor@podcast-editor`.
 
-**GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`**, the two skills:
+**GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`**, the four skills:
 
 ```
 npx skills add ilenkov4you/murrow-podcast-editor-skills
 ```
 
-It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The `podcast-editor` agent is for Claude Code only; other agents run the same steps in their main session. Checked on macOS with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0: each found the skills, installed the environment and built the mp3 of a short recording by itself.
+It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The agents (`podcast-editor`, `guest-researcher`) are for Claude Code only; other agents run the same steps in their main session. Checked on macOS with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0: each found the skills, installed the environment and built the mp3 of a short recording by itself.
 
-By hand: copy `skills/podcast-editing` and `skills/podcast-transcription` into `~/.claude/skills/` (or `.claude/skills/` of a project, or your agent's skills folder) and `agents/podcast-editor.md` into `~/.claude/agents/`. The skills work without the agent; the agent keeps hours of Whisper and ffmpeg output out of your main session.
+By hand: copy the four folders of `skills/` into `~/.claude/skills/` (or `.claude/skills/` of a project, or your agent's skills folder) and the two files of `agents/` into `~/.claude/agents/`. The skills work without the agents; the agents keep hours of Whisper and ffmpeg output and dozens of research pages out of your main session.
 
 Then install the environment once. Ask the agent "Set up the podcast transcription environment", or run `setup.sh` from the `podcast-transcription` skill yourself (`sh skills/podcast-transcription/scripts/setup.sh` in a clone of this repository). It puts Python 3.12, Whisper, yt-dlp and ffmpeg into `~/.local/whisper-env` without Homebrew, apt or admin rights. The first transcription downloads the Whisper model (about 1.5 GB).
 
@@ -66,6 +71,10 @@ Ask the agent, for example:
 
 > Transcribe these three episodes of a podcast and format them by transcripts/RULES.md: <links>
 
+> Prepare for the interview with my guest Jane Example, author of The Paper Garden. Recording on Thursday at 15:00 in Zoom, audio only. Her site: example.com.
+
+> Publish episode 3 on Spotify for Creators and find its links in Apple Podcasts and Spotify.
+
 ## What you need
 
 - **macOS, Linux or Windows.** Transcription uses mlx-whisper on a Mac with Apple Silicon and faster-whisper everywhere else; `setup.sh` picks one. On Windows, Claude Code runs the scripts in Git Bash, which it needs anyway; WSL works too.
@@ -74,6 +83,8 @@ Ask the agent, for example:
 - **Font files** (.ttf or .otf) for name labels, a text title card and clip subtitles; their paths are settings.
 - **Disk space** for the source recording and the builds: an hour of 1080p Zoom video plus builds is a few GB.
 - To use your own ffmpeg, set the `FFMPEG` environment variable; it needs libmp3lame, libass, freetype and an H.264 encoder.
+- **For guest prep:** web search and page fetching in your agent. Without them the skill works from files you give it (the guest's site saved as a page, posts, earlier interviews).
+- **For the upload:** a browser the agent can drive, in Claude Code the [Claude in Chrome](https://claude.com/claude-in-chrome) extension, logged in to your hosting. Without one, you upload the file and the agent gives you every field to paste and checks the rest.
 
 Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (without it Whisper detects the language); the model is `--model` or `WHISPER_MODEL` (large-v3-turbo by default, `small` or `medium` on a slow CPU); the video encoder is chosen by itself and can be forced with `VIDEO_ENCODER`. The format of `plan.json`, `edl.json` and `shorts.json` is in the header of each script and in `examples/`.
 
@@ -112,6 +123,15 @@ skills/
       whisper_backend.py      mlx-whisper or faster-whisper, whichever the machine runs
       video_codec.py          videotoolbox, NVENC or libx264, whichever works
     examples/                 filled-in plan.json, edl.json and shorts.json (all names and paths are placeholders)
+  podcast-guest-prep/         guest notes, run sheet and drafts for the guest (SKILL.md)
+    references/               show settings, templates of the notes, run sheet and guest document, rules for questions
+    scripts/
+      check_questions.py      finds hypothetical questions and blocks without a question about a choice already made
+  podcast-release/            the release procedure (SKILL.md)
+    hosts/                    Spotify for Creators, Podster, any other hosting
+    scripts/
+      feed_check.py           the episode in the RSS feed against the mp3: size, length, number; the next number before a release
+      catalog_links.py        the episode's links in Apple Podcasts, Spotify and Pocket Casts
   podcast-transcription/      download, transcribe, check and format any podcast or talk
     scripts/
       setup.sh                installs Python, Whisper, yt-dlp and ffmpeg into ~/.local/whisper-env
@@ -124,7 +144,9 @@ skills/
       timecodes.py            snaps the timestamps of a formatted transcript to the recording
 agents/
   podcast-editor.md           runs the editing mechanics of one episode in the background
+  guest-researcher.md         collects material on a guest: the web, or a public Telegram channel
 tests/smoke.py                the whole chain on a short speech file; GitHub Actions runs it on Linux, Windows and macOS
+tests/offline.py              the question check, the feed check and the catalog answers, without the network
 ```
 
 ## Limitations
@@ -135,6 +157,8 @@ tests/smoke.py                the whole chain on a short speech file; GitHub Act
 - The agent can't hear the result: the music, the joins and disputed cuts need a human listen, and the skill always asks for one.
 - The built-in list of phrases Whisper hallucinates over silence is English; for other languages add your own with `check.py --phrases` (a ready list for Russian: `skills/podcast-transcription/hallucinations-ru.txt`).
 - Download audio only from sources you have the right to use.
+- The upload is described for two hostings: Spotify for Creators (checked in the browser up to a saved draft on 16 December 2026; publishing there and its feed are not checked yet) and Podster (checked on real releases). On other hostings you upload by hand.
+- Guest research reads open pages and public Telegram feeds. LinkedIn, Instagram, Threads and other platforms behind a login are read only in your own browser or from posts you save to a file; the agent runs no paid scrapers.
 
 Built with Claude Code by Dmitrii Ilenkov — https://ilenkov.com
 

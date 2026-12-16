@@ -339,6 +339,8 @@ def pocketcasts(ep, apple_id=None, uuid=None):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Cyrillic titles and questions on Windows, where a pipe is cp1252
+        stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("feed", help="feed address (https://...) or a path to a local copy of the feed")
     ap.add_argument("--title", help="part of the episode title")

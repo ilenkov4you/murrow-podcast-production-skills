@@ -1,7 +1,8 @@
 name: smoke test
 
 # Installs the environment with setup.sh and runs tests/smoke.py (Whisper, mp3, video, subtitles, a vertical clip)
-# on Linux, Windows and macOS: mlx-whisper on Apple Silicon and faster-whisper elsewhere.
+# on Linux, Windows and macOS: mlx-whisper on Apple Silicon and faster-whisper elsewhere;
+# then tests/offline.py (question check, feed check, catalog answers) without the network.
 on:
   push:
   pull_request:
@@ -36,6 +37,11 @@ jobs:
           PY=~/.local/whisper-env/bin/python
           [ -x ~/.local/whisper-env/Scripts/python.exe ] && PY=~/.local/whisper-env/Scripts/python.exe
           "$PY" tests/smoke.py jfk.flac "$RUNNER_TEMP/smoke"
+      - name: Guest prep and release scripts, offline (tests/offline.py)
+        run: |
+          PY=~/.local/whisper-env/bin/python
+          [ -x ~/.local/whisper-env/Scripts/python.exe ] && PY=~/.local/whisper-env/Scripts/python.exe
+          "$PY" tests/offline.py "$RUNNER_TEMP/offline"
       - name: Transcription queue (fetch.sh, run.sh, wait.sh, check.py)
         run: |
           PY=~/.local/whisper-env/bin/python

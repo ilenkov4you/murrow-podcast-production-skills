@@ -188,6 +188,8 @@ def check(path, skip_res, errors_only):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # Cyrillic titles and questions on Windows, where a pipe is cp1252
+        stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(
         prog="check_questions.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="+", metavar="file.md", help="run sheet, guest document or any markdown file")
