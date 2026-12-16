@@ -1,7 +1,7 @@
 {
   "name": "podcast-editor",
-  "version": "1.1.0",
-  "description": "Turns a raw recording into a finished episode: transcript, cuts and a ready mp3. Works in Claude Code, GitHub Copilot and other AI agents.",
+  "version": "1.2.0",
+  "description": "From guest research to a published episode: a guest brief and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.",
   "author": {
     "name": "Dmitrii Ilenkov",
     "url": "https://github.com/ilenkov4you"
@@ -18,6 +18,11 @@
     "transcription",
     "editing",
     "subtitles",
-    "zoom"
+    "zoom",
+    "guest-research",
+    "interview",
+    "publishing",
+    "rss",
+    "spotify-for-creators"
   ]
 }
