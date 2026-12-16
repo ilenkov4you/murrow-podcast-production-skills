@@ -115,7 +115,7 @@ Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (witho
 ## What's inside
 
 ```
-.claude-plugin/               plugin.json, marketplace.json and icon.png (the directory listing icon)
+.claude-plugin/               plugin.json, marketplace.json and the directory listing icon
 plugin.json                   the same plugin for GitHub Copilot CLI (Agent Plugins 1.0)
 gemini-extension.json         the four skills as a Gemini CLI extension
 skills/
