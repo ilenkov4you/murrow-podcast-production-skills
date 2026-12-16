@@ -30,12 +30,12 @@ Updated: <date>.
 - Recording tool: <Zoom, Riverside, a browser call...>; how the guest sends the backup recording from their phone: <a file through the messenger you use, a cloud link>.
 
 ## Risky topics for guests
-- <For example: guests who live in a country where criticizing the authorities is risky - no questions where the guest judges pressure, censorship or the authorities of their country, even through a post they shared.>
+- <For example: guests who live in a country where criticizing the authorities is risky - no questions that ask the guest to take a stand on pressure, censorship or the authorities of their country, even through a post they shared.>
 
 ## Where episode files live
 - Episode folders: <for example, episodes/<NN-guest>/ in Git>; prep files - guest.md, run-sheet.md, for-guest.md in the episode folder.
 - Earlier episodes and notes to search for the guest's name: <folders>.
 
 ## What worked
-- <after each episode - which questions gave stories and which fell flat>
+- <after each episode - which questions drew out stories and which fell flat>
 ```

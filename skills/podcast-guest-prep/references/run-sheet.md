@@ -8,7 +8,7 @@
 Status: prepared, not shown to the guest.
 
 ## Before the recording - key points
-Three to five lines: who she is, why this conversation now, how to address her, what not to touch.
+Three to five lines: who she is, why this conversation now, how to address her, what not to touch on.
 
 ## Timing
 | Part | Minutes | From the start |
@@ -54,14 +54,14 @@ Questions from her posts that did not fit into the blocks; the host may swap the
 ## Checklist before the recording
 - [ ] A day before - the link and the recording checklist sent to the guest (`for-guest.md`); ask her to send her name as it should appear in the credits and links to her channels.
 - [ ] Enough free disk space for the recording.
-- [ ] 15 minutes before - other apps and notifications closed, cable or close to the router, power plugged in, headphones on, quiet room, light in front of the face, camera at eye level, water.
+- [ ] 15 minutes before - other apps and notifications closed, a wired internet connection (or close to the router), charger plugged in, headphones on, quiet room, light in front of the face, camera at eye level, water.
 - [ ] At the start - a couple of minutes of talk before recording; local recording on; backup recording on the host's side; the guest's phone recorder on; claps on camera one after the other, two seconds of silence.
 
 ## Checklist after the recording
 - [ ] Stop the recordings; don't close the laptop while the call app converts the recording.
 - [ ] Ask the guest to send the phone recording as a file, not as a voice message (a voice message is compressed).
 - [ ] Copy the source recordings to two places before editing (podcast-editing, "Versions").
-- [ ] Note which questions gave stories (show settings, "What worked").
+- [ ] Note which questions drew out stories (show settings, "What worked").
 
 <!-- check:skip -->
 ## To clarify with the host

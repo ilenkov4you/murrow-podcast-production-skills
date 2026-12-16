@@ -43,7 +43,7 @@ Show, date, link. What she already told there - so the host does not ask the sam
 How they met and why the host values her - the host's answers. Earlier mentions of each other in the host's materials.
 
 ## Avoid
-Personal or painful topics, painful business events (a deal that fell through, what became of a project after she left it), topics dangerous for her in her country (show settings), things she asked not to discuss. Nothing from this section comes back as a hook or a question.
+Personal or painful topics, painful business events (a deal that fell through, what became of a project after she left it), topics that could put her at risk in her country (show settings), things she asked not to discuss. Nothing from this section comes back as a hook or a question.
 
 ## Hooks for questions
 Quote, date, link. The questions themselves are in the run sheet.

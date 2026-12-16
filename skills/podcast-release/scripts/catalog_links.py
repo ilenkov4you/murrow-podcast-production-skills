@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""Links to one episode in Apple Podcasts, Spotify and Pocket Casts, found from the show's RSS feed - no browser.
+"""Links to one episode on Apple Podcasts, Spotify and Pocket Casts, found from the show's RSS feed - no browser.
 
   python3 catalog_links.py https://example.com/feed.xml --title "Jane Example"
   python3 catalog_links.py https://example.com/feed.xml --latest --spotify-show https://open.spotify.com/show/<id> --json links.json
 
 The episode is picked in the feed by part of the title, guid, number or --latest. Then:
 
-1. Apple Podcasts. The show is found by the iTunes Search API with the feed address (several directory entries can
+1. Apple Podcasts. The show is found by the iTunes Search API with the feed URL (several directory entries can
    share one feed: the one with the most episodes is tried first), or given with --apple-id. The episode is looked
-   up by its guid in the iTunes lookup of the show. The lookup lags behind the catalog: a fresh episode shows on the
-   show's page in Apple Podcasts earlier, so if the lookup does not have it yet, the link is taken from that page
+   up by its guid in the iTunes lookup of the show. The lookup lags behind the directory: a fresh episode shows on the
+   show's page on Apple Podcasts earlier, so if the lookup does not have it yet, the link is taken from that page
    (JSON-LD, workExample) by the episode title. Every link is opened with redirects, up to three tries: it counts
    only if the final address has ?i=<episode id> and the page title (og:title) is the episode title - a request
    to a fresh episode sometimes lands on the show's page instead.
 2. Spotify. The show is given with --spotify-show (link or id: open the show in Spotify, Share, Copy link to show);
-   Spotify has no open search. The episode ids are read from the show's public page and each is checked with
+   Spotify has no public search. The episode ids are read from the show's public page and each is checked with
    Spotify's oEmbed (its title must equal the episode title). --spotify-episode checks a link you already have.
-3. Pocket Casts. The show comes from the Apple id (pca.st/itunes/<id> leads to the show in Pocket Casts) or
+3. Pocket Casts. The show comes from the Apple Podcasts ID (pca.st/itunes/<id> leads to the show on Pocket Casts) or
    --pocketcasts-uuid; the episode is matched in the show's episode list by the file address or the title.
    The link is to the episode itself (pca.st/episode/<uuid>), not to the show.
 
-A catalog that does not have the episode yet gets "not yet" and the time to check again: catalogs read feeds
+A directory that does not have the episode yet gets "not yet" and the time to check again: directories read feeds
 on their own schedule, and a new episode reached them within about three hours in our measurement.
 
-Only reads. Exit code 0 - the episode is in the feed (whatever the catalogs say), 1 - the feed could not be read
+Only reads. Exit code 0 - the episode is in the feed (whatever the directories say), 1 - the feed could not be read
 or has no such episode, 2 - wrong arguments. Requests go out with a plain User-Agent without personal data.
-The parse_* functions take the raw answers of the catalogs, so they can be tested without the network.
+The parse_* functions take the raw responses from the directories, so they can be tested without the network.
 Python 3.10+, standard library only.
 """
 import os, sys
@@ -240,7 +240,7 @@ def apple(feed_url, feed_title, ep, apple_id=None, country="us", no_lookup=False
                                     "country": country, "limit": 200})
         ids = parse_itunes_search(fetch(f"https://itunes.apple.com/search?{q}")[1], feed_url)
         if not ids:
-            out["check"] = (f'no show with this feed address in the Apple search for "{feed_title}": '
+            out["check"] = (f'no show with this feed URL in the Apple search for "{feed_title}": '
                             "is the show submitted to Apple Podcasts? Pass --apple-id if it is")
             return out
     track = None
@@ -259,8 +259,8 @@ def apple(feed_url, feed_title, ep, apple_id=None, country="us", no_lookup=False
         if not track:
             out["check"] = "neither the lookup nor the show page has the episode yet"
             return out
-        out["source"] = "show page in Apple Podcasts (the lookup does not have it yet)" if not no_lookup \
-            else "show page in Apple Podcasts (lookup skipped)"
+        out["source"] = "show page on Apple Podcasts (the lookup does not have it yet)" if not no_lookup \
+            else "show page on Apple Podcasts (lookup skipped)"
     link = f"https://podcasts.apple.com/{country}/podcast/id{out['show']}?i={track}"
     for n in range(3):
         try:
@@ -295,13 +295,13 @@ def spotify(ep, show=None, episode=None, limit=60):
     if not sid:
         out["skipped"] = True
         out["check"] = ("give the show with --spotify-show (in Spotify open the show, Share, Copy link "
-                        "to show) - Spotify has no open search")
+                        "to show) - Spotify has no public search")
         return out
     try:
         page = fetch(f"https://open.spotify.com/show/{sid}")[1].decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         out["unchecked"] = True
-        out["check"] = (f"the show page answered {exc.code}: copy the episode link in Spotify (episode, Share, "
+        out["check"] = (f"the show page returned {exc.code}: copy the episode link in Spotify (episode, Share, "
                         "Copy link) and check it with --spotify-episode")
         return out
     ids = parse_spotify_show_page(page)
@@ -322,11 +322,11 @@ def pocketcasts(ep, apple_id=None, uuid=None):
     if not uuid:
         if not apple_id:
             out["skipped"] = True
-            out["check"] = "no Apple id to find the show (or pass --pocketcasts-uuid)"
+            out["check"] = "no Apple Podcasts ID to find the show (or pass --pocketcasts-uuid)"
             return out
         uuid = parse_pocketcasts_redirect(redirect_target(f"https://pca.st/itunes/{apple_id}"))
         if not uuid:
-            out["check"] = f"pca.st/itunes/{apple_id} does not lead to a show: is it in Pocket Casts?"
+            out["check"] = f"pca.st/itunes/{apple_id} does not lead to a show: is it on Pocket Casts?"
             return out
         out["show"] = uuid
     data = fetch(f"https://podcast-api.pocketcasts.com/podcast/full/{uuid}")[1]
@@ -342,19 +342,19 @@ def main():
     for stream in (sys.stdout, sys.stderr):  # Cyrillic titles and questions on Windows, where a pipe is cp1252
         stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("feed", help="feed address (https://...) or a path to a local copy of the feed")
+    ap.add_argument("feed", help="feed URL (https://...) or a path to a local copy of the feed")
     ap.add_argument("--title", help="part of the episode title")
     ap.add_argument("--guid", help="the episode's <guid>")
     ap.add_argument("--number", type=int, help="<itunes:episode> of the episode")
     ap.add_argument("--latest", action="store_true", help="the newest regular episode")
-    ap.add_argument("--feed-url", help="the public feed address, if the first argument is a local copy")
-    ap.add_argument("--apple-id", help="the show's id in Apple Podcasts (the number after id in its address)")
+    ap.add_argument("--feed-url", help="the public feed URL, if the first argument is a local copy")
+    ap.add_argument("--apple-id", help="the show's Apple Podcasts ID (the number after id in its address)")
     ap.add_argument("--apple-no-lookup", action="store_true", help="skip the iTunes lookup, read the show page")
     ap.add_argument("--country", default="us", help="Apple storefront, default us")
-    ap.add_argument("--spotify-show", help="link to the show in Spotify, or its id")
+    ap.add_argument("--spotify-show", help="link to the show on Spotify, or its id")
     ap.add_argument("--spotify-episode", help="a Spotify episode link to check instead of searching")
-    ap.add_argument("--pocketcasts-uuid", help="the show's uuid in Pocket Casts, if the Apple id does not lead to it")
-    ap.add_argument("--skip", default="", help="catalogs to skip, comma-separated: apple,spotify,pocketcasts")
+    ap.add_argument("--pocketcasts-uuid", help="the show's uuid on Pocket Casts, if the Apple Podcasts ID does not lead to it")
+    ap.add_argument("--skip", default="", help="directories to skip, comma-separated: apple,spotify,pocketcasts")
     ap.add_argument("--json", help="write the result to this json file")
     a = ap.parse_args()
     if not (a.title or a.guid or a.number is not None or a.latest):
@@ -409,9 +409,9 @@ def main():
         due = ep["dt"] + timedelta(hours=PICKUP_HOURS) if ep["dt"] else None
         if due and due <= datetime.now(timezone.utc):
             advice = (f"it is more than {PICKUP_HOURS} hours since release: check that the show is listed in "
-                      f"{', '.join(missing)} and that the catalog reads this feed address")
+                      f"{', '.join(missing)} and that the directory reads this feed URL")
         else:
-            advice = (f"catalogs pick up a new episode within about {PICKUP_HOURS} hours; check again"
+            advice = (f"directories pick up a new episode within about {PICKUP_HOURS} hours; check again"
                       + (f" after {due.astimezone().strftime('%Y-%m-%d %H:%M')} local time" if due else " later"))
         res["not_yet"], res["advice"] = missing, advice
         print(f"not yet: {', '.join(missing)} - {advice}.")

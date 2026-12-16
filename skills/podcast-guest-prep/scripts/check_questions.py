@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the questions of a podcast run sheet or a guest document, in English and Russian.
+"""Check the questions in a podcast run sheet or a guest document, in English and Russian.
 
 Why. Hypothetical questions ("What would you do if...", "Imagine...", "If you could...", Russian
 "Что бы вы...", "Если бы...") get forecasts and opinions instead of stories. A conversation block

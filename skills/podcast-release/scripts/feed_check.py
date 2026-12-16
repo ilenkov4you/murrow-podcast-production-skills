@@ -3,7 +3,7 @@
 
 Before the upload (--before): reads the feed and names the next episode number in release order; with --number
 it compares the planned number with that and fails if they differ; with --title it fails if an episode with the
-same title is already in the feed; with --mp3 it prints the size and length of the file for the host's form.
+same title is already in the feed; with --mp3 it prints the size and length of the file for the provider's upload form.
 
   python3 feed_check.py https://example.com/feed.xml --before --number 7 --title "Jane Example" --mp3 ep07.mp3
 
@@ -19,7 +19,7 @@ so); <itunes:episode> is the expected number, is not used twice in the season an
 every --link is in the episode description. Trailers and bonus episodes (<itunes:episodeType>) are not counted
 in the numbering.
 
---host-reencodes: the host re-encodes uploads (the file in the feed is not your file), so a size difference is
+--host-reencodes: the hosting provider re-encodes uploads (the file in the feed is not your file), so a size difference is
 reported as a note instead of an error and the length is what counts.
 
 Only reads: no uploads, no changes. Exit code 0 - no errors (warnings may be printed), 1 - an error or the feed
@@ -222,7 +222,7 @@ def check_before(feed, a, rep):
     s = f"season {n['season']}, " if n["season"] is not None else ""
     if n["numbered"]:
         nxt = n["next_by_number"]
-        rep.add("INFO", f"{s}next episode number by <itunes:episode>: {nxt} (by count of episodes: {n['next_by_count']})")
+        rep.add("INFO", f"{s}next episode number from <itunes:episode>: {nxt} (counting episodes: {n['next_by_count']})")
         if n["duplicates"]:
             rep.add("WARN", f"numbers used twice in the feed: {n['duplicates']}")
         if n["gaps"]:
@@ -231,7 +231,7 @@ def check_before(feed, a, rep):
             rep.add("WARN", f"{n['count'] - n['numbered']} regular episodes have no <itunes:episode>")
     else:
         nxt = n["next_by_count"]
-        rep.add("INFO", f"{s}the feed has no <itunes:episode> numbers; next by count of regular episodes: {nxt}")
+        rep.add("INFO", f"{s}the feed has no <itunes:episode> numbers; next number, counting regular episodes: {nxt}")
     if a.number is not None:
         if a.number == nxt:
             rep.add("OK", f"planned number {a.number} is next in the feed")
@@ -309,9 +309,9 @@ def check_after(feed, a, rep):
                 rep.add("NOTE", "the feed has no <itunes:episode> numbers")
                 pos = eps.index(ep) + 1
                 if a.number is not None and a.number != pos:
-                    rep.add("ERROR", f"expected number {a.number}, but the episode is number {pos} by count")
+                    rep.add("ERROR", f"expected number {a.number}, but counting regular episodes, the episode is number {pos}")
                 else:
-                    rep.add("INFO", f"by count of regular episodes it is number {pos}")
+                    rep.add("INFO", f"counting regular episodes, it is number {pos}")
         else:
             if a.number is not None and ep["number"] != a.number:
                 rep.add("ERROR", f'<itunes:episode> is {ep["number"]}, expected {a.number}')
@@ -341,14 +341,14 @@ def main():
     for stream in (sys.stdout, sys.stderr):  # Cyrillic titles and questions on Windows, where a pipe is cp1252
         stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("feed", help="feed address (https://...) or a path to a local copy of the feed")
+    ap.add_argument("feed", help="feed URL (https://...) or a path to a local copy of the feed")
     ap.add_argument("--before", action="store_true", help="before the upload: next number, duplicates, file info")
     ap.add_argument("--number", type=int, help="episode number (before: the planned one; after: picks the episode)")
     ap.add_argument("--title", help="part of the episode title (before: checks it is not in the feed yet)")
     ap.add_argument("--guid", help="the episode's <guid>")
     ap.add_argument("--latest", action="store_true", help="the newest regular episode")
     ap.add_argument("--season", type=int, help="season, if the feed numbers episodes by season")
-    ap.add_argument("--mp3", help="the published file on disk")
+    ap.add_argument("--mp3", help="the final mp3 on disk")
     ap.add_argument("--tolerance", type=float, default=2.0, help="allowed length difference, seconds (default 2)")
     ap.add_argument("--host-reencodes", action="store_true", help="a size difference is a note, not an error")
     ap.add_argument("--link", action="append", help="an address that must be in the description (repeatable)")

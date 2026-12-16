@@ -1,24 +1,24 @@
 # Messages and document for the guest: template
 
-`for-guest.md` in the episode folder: drafts the host sends. Claude does not send anything. The tone, language and sign-off come from the show settings (`show.md`, "Messages to guests"): write the way the host writes to people, not in the tone of a business letter. Address the guest the way the host said (first name or formally; in Russian "ты" or "вы" - the template below is on a first-name basis, switch it if the host is formal with the guest). Questions in this file follow `questions.md`; check the file with `check_questions.py --errors-only` before showing it to the host. The example values are made up.
+`for-guest.md` in the episode folder: drafts for the host to send. Claude does not send anything. The tone, language and sign-off come from the show settings (`show.md`, "Messages to guests"): write the way the host writes to people, not in the tone of a business letter. Address the guest the way the host said (first name or formally; in Russian "ты" or "вы" - the template below is on a first-name basis, switch it if the host is formal with the guest). Questions in this file follow `questions.md`; check the file with `check_questions.py --errors-only` before showing it to the host. The example values are made up.
 
 ## Order
 
 - **The guest is not invited yet** - the first message is only the invitation: who the host is, why this guest, the topic in one line, roughly how long. No time, no questions, no preparation, no checklist yet.
-- **After the guest said yes** - the second message: time, link, the document with the questions and the recording checklist, and a line about topics the guest does not want to touch.
-- **Suggest sending the document two or three days before the recording**: the guest needs time to think, and the segment question that needs preparation (for example, three books) needs time to remember.
+- **After the guest has said yes** - the second message: time, link, the document with the questions and the recording checklist, and a line about topics the guest would rather not touch on.
+- **Suggest sending the document two or three days before the recording**: the guest needs time to think, especially about the segment question that needs preparation (for example, three books).
 
 ```markdown
 # For Jane Example
 
-Status: drafts, not sent. The host sends.
+Status: drafts, not sent. The host sends them.
 
 ## Message 1 - invitation (only if Jane is not invited yet)
 
 Hi Jane! I host Acme Talks, a podcast about people who make and sell books. I read your piece about turning down the cookbook that later sold well elsewhere and I'd love to talk with you about saying no as a publisher. It's an hour-long call on Zoom, recorded, at a time that suits you. Let me know if you're in.
 <sign-off>
 
-## Message 2 - after she said yes
+## Message 2 - after she has said yes
 
 Thanks, Jane! Let's record on <date, time, time zone>, the link: <link>. Below is what we'll talk about and how to prepare in ten minutes. If there are topics you'd rather not touch on, tell me before the recording, and we'll leave them out.
 <sign-off>
