@@ -20,7 +20,7 @@ Hi Jane! I host Acme Talks, a podcast about people who make and sell books. I re
 
 ## Message 2 - after she said yes
 
-Thanks, Jane! Let's record on <date, time, time zone>, the link: <link>. Below is what we'll talk about and how to prepare in ten minutes. If there are topics you don't want to touch, tell me before the recording, and we'll leave them out.
+Thanks, Jane! Let's record on <date, time, time zone>, the link: <link>. Below is what we'll talk about and how to prepare in ten minutes. If there are topics you'd rather not touch on, tell me before the recording, and we'll leave them out.
 <sign-off>
 
 ## Document for the guest

@@ -29,7 +29,7 @@ Updated: <date>.
 - Sign-off: <name>.
 - Recording tool: <Zoom, Riverside, a browser call...>; how the guest sends the backup recording from their phone: <a file through the messenger you use, a cloud link>.
 
-## Topics dangerous for guests
+## Risky topics for guests
 - <For example: guests who live in a country where criticizing the authorities is risky - no questions where the guest judges pressure, censorship or the authorities of their country, even through a post they shared.>
 
 ## Where episode files live

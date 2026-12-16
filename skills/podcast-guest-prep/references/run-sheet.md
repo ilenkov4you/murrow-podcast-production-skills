@@ -7,7 +7,7 @@
 
 Status: prepared, not shown to the guest.
 
-## Before the recording - the main thing
+## Before the recording - key points
 Three to five lines: who she is, why this conversation now, how to address her, what not to touch.
 
 ## Timing
@@ -15,10 +15,10 @@ Three to five lines: who she is, why this conversation now, how to address her, 
 |---|---|---|
 | Opening and introduction | 5 | 0:05 |
 | Block 1 - the agreed topic | 12 | 0:17 |
-| Block 2 (most disputed) - the agreed topic | 15 | 0:32 |
+| Block 2 (most contentious) - the agreed topic | 15 | 0:32 |
 | Block 3 - her other work | 10 | 0:42 |
 | Five quick ones | 8 | 0:50 |
-| Finale | 5 | 0:55 |
+| Close | 5 | 0:55 |
 
 Conversation 55 minutes, slot 75 minutes (show settings; the skill's default is the median length of conversational book shows with guests, which run from 43 to 95 minutes).
 
@@ -28,24 +28,24 @@ Conversation 55 minutes, slot 75 minutes (show settings; the skill's default is 
 ## Introducing the guest
 Three or four sentences the host reads: who she is, what she did that listeners can check, how the host knows her and why the host values her (the host's answers, not Claude's guess).
 
-## Block 1 - <thesis>
-Thesis: <a claim that can be argued>.
+## Block 1 - <claim>
+Claim: <a statement that can be argued>.
 Right for: <one sentence>. Right against: <one sentence>.
 - <a question about a choice she already made or about expectation and result>
 - <a follow-up question>
-Host's line: <the host's own view on the thesis, from the host's posts or notes, if any>.
+Host's line: <the host's own view on the claim, from the host's posts or notes, if any>.
 
-## Block 2 - <the most disputed thesis>
+## Block 2 - <the most contentious claim>
 ...
 
-## Block 3 - <thesis>
+## Block 3 - <claim>
 ...
 
 ## Five quick ones [blitz]
 The show's regular segment from the show settings. The question that needs her to prepare is already in the guest document.
 - Paper or screen?
 
-## Finale
+## Close
 - <a question that returns to the subject of the opening>
 
 ## Reserve questions

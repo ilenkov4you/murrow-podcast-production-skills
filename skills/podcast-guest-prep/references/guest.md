@@ -9,7 +9,7 @@ Status: prepared for <host>, <date>. Recording: <date, time and time zone, tool>
 Address the guest: <by first name / formally - the host's answer>. Introduced by: <who, if anyone; the guest is the person the host confirmed, even if the messages go through someone else>.
 Topic: <the host's words>.
 
-## In short
+## Summary
 Who she is, where she lives (city and country), what she does now (with the source and date), who she runs the main project with, the two or three things that matter most for this conversation. Namesakes: "not to be confused with <name>: <link>".
 
 ## Audience
@@ -30,7 +30,7 @@ Books, products, projects: title, year, publisher or platform, rating with the n
 ## For the show's segment
 What she said on the subject of the show's regular segment (for a book show - what and how she reads), with dates and links.
 
-## Positions
+## Views
 What she argues for in public, with dates and links.
 
 ## Recent posts

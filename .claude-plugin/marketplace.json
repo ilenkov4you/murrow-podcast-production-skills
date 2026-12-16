@@ -11,7 +11,7 @@
     {
       "name": "podcast-editor",
       "source": "./",
-      "description": "From guest research to a published episode: a guest brief and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.",
+      "description": "From guest research to a published episode: guest notes and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.",
       "version": "1.2.0",
       "author": {
         "name": "Dmitrii Ilenkov"
