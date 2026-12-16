@@ -7,6 +7,10 @@ Turns a raw recording into a finished episode: transcript, cuts and a ready mp3.
 
 If you want them, also a 16:9 video, subtitles and vertical clips, and free local transcription of any podcast or talk. Runs on macOS, Linux and Windows. In Claude Code it installs as a plugin with a background agent; GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md` get the two skills.
 
+https://github.com/user-attachments/assets/640ff4a7-92ce-4718-96d7-851810721260
+
+*Claude Code edits 41 seconds of Apollo 13 Mission Control audio with these skills (its 1 min 12 s of work sped up), then before and after. Audio: NASA, [Apollo 13 Mission Control audio (CAPCOM loop)](https://archive.org/details/A13_T708_HR1L_CH14.wav), 13 April 1970.*
+
 The audio side works with any recording. The video side expects a Zoom recording of two people side by side.
 
 ![From a recording to an episode: transcript, cut plan, build, checks](docs/pipeline.svg)
