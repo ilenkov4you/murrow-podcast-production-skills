@@ -1,6 +1,6 @@
 # Murrow: podcast production skills
 
-[![smoke test](https://github.com/ilenkov4you/murrow-podcast-production/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/murrow-podcast-production/actions/workflows/smoke.yml)
+[![smoke test](https://github.com/ilenkov4you/murrow-podcast-production-skills/actions/workflows/smoke.yml/badge.svg)](https://github.com/ilenkov4you/murrow-podcast-production-skills/actions/workflows/smoke.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 From guest research to a published episode: guest notes and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.
@@ -44,15 +44,15 @@ The human keeps the decisions: format, music, disputed cuts. The agent writes th
 **Claude Code**, as a plugin (four skills and two agents):
 
 ```
-/plugin install podcast-production --marketplace ilenkov4you/murrow-podcast-production
+/plugin install podcast-production --marketplace ilenkov4you/murrow-podcast-production-skills
 ```
 
-On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/murrow-podcast-production`, then `/plugin install podcast-production@murrow`.
+On Claude Code older than 2.1.275, add the marketplace first: `/plugin marketplace add ilenkov4you/murrow-podcast-production-skills`, then `/plugin install podcast-production@murrow`.
 
 **GitHub Copilot CLI, Gemini CLI and other agents that read `SKILL.md`**, the four skills:
 
 ```
-npx skills add ilenkov4you/murrow-podcast-production
+npx skills add ilenkov4you/murrow-podcast-production-skills
 ```
 
 It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The two background agents (`podcast-editor`, `guest-researcher`) work only in Claude Code; in other tools, the main session runs the same steps. Tested on macOS with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0: each found the skills, installed the environment and built the mp3 of a short recording by itself.
