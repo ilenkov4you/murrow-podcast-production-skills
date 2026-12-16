@@ -90,6 +90,15 @@ Ask the agent, for example:
 
 Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (without it Whisper detects the language); the model is `--model` or `WHISPER_MODEL` (large-v3-turbo by default, `small` or `medium` on a slow CPU); the video encoder is chosen by itself and can be forced with `VIDEO_ENCODER`. The format of `plan.json`, `edl.json` and `shorts.json` is in the header of each script and in `examples/`.
 
+## What it installs, downloads and sends
+
+- **Installs:** Whisper (mlx-whisper or faster-whisper), yt-dlp, imageio-ffmpeg (which provides ffmpeg) and numpy from PyPI into `~/.local/whisper-env`, using `setup.sh`. If you don't have uv, it goes into `~/.local/whisper-boot` first; if you don't have Python 3.12, uv downloads it.
+- **Downloads:** the Whisper large-v3-turbo model (about 1.5 GB) from Hugging Face into `~/.cache/huggingface` on your first transcription; and, when you ask, audio from YouTube, a podcast page or a direct link (through yt-dlp).
+- **Reads:** your show's RSS feed; public web pages, public Telegram channels, YouTube pages and the Internet Archive, for guest research.
+- **Sends:** the show title, the feed URL and episode IDs to Apple Podcasts search, Spotify and Pocket Casts, to find an episode's public links.
+- **Keeps on your computer:** recordings, transcripts and notes, as files. Transcription runs locally. The skills have no server of their own and collect no usage data.
+- **Uploads:** an episode to your own hosting account, in your own browser, and only when you ask.
+
 ## Speed
 
 - Mac with Apple Silicon, mlx-whisper, large-v3-turbo: 0.9 to 2.4 times faster than real time on a MacBook Air M1 with 8 GB, depending on what else is running. Video is encoded by the Mac's hardware encoder.
@@ -106,7 +115,7 @@ Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (witho
 ## What's inside
 
 ```
-.claude-plugin/               plugin.json and marketplace.json
+.claude-plugin/               plugin.json, marketplace.json and icon.png (the directory listing icon)
 plugin.json                   the same plugin for GitHub Copilot CLI (Agent Plugins 1.0)
 gemini-extension.json         the four skills as a Gemini CLI extension
 skills/
