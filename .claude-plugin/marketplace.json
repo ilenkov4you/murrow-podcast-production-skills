@@ -1,5 +1,5 @@
 {
-  "name": "podcast-editor",
+  "name": "murrow",
   "owner": {
     "name": "Dmitrii Ilenkov",
     "url": "https://github.com/ilenkov4you"
@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "podcast-editor",
+      "name": "podcast-production",
       "source": "./",
       "description": "From guest research to a published episode: guest notes and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.",
       "version": "1.2.0",
@@ -20,6 +20,8 @@
       "category": "media",
       "keywords": [
         "podcast",
+        "podcast-editor",
+        "podcast-production",
         "audio",
         "video",
         "whisper",
@@ -35,5 +37,8 @@
         "spotify-for-creators"
       ]
     }
-  ]
+  ],
+  "renames": {
+    "podcast-editor": "podcast-production"
+  }
 }
