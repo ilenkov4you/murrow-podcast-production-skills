@@ -22,7 +22,7 @@ Below `<skill>` is the folder of this SKILL.md (Claude Code fills it in as `${CL
 All questions to the host go in the first message, before the research: an answer that arrives after the run sheet is written means rewriting it.
 
 - **If the guest is not invited yet** (a candidate from a list, a reader who wrote in), the first question is whether to invite them at all, with "no" among the options. Ask about the recording time, how to address the guest and where to send the invitation only after a "yes".
-- Then, in the same message:
+- Then, in the same message (for a guest who is not invited yet - in the message after the host's "yes"):
   - the recording time and the tool;
   - how to address the guest - by first name or formally (in Russian "ты" or "вы");
   - how the host met the guest and why the host values them - for the introduction;
