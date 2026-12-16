@@ -14,9 +14,9 @@ The episode is uploaded once to Podster. The show's feed is `https://podster.fm/
 
 ## The form
 
-`https://podster.fm/my/podcasts/<podcast id>/episodes/create` (found from the dashboard; if the address stops working, find the form there and update this file). Fields as read on 21 November 2026:
+`https://podster.fm/my/podcasts/<podcast id>/episodes/create` (found from the dashboard; if the address stops working, find the form there and update this file). Fields as read on 21 November 2026; on 16 December 2026 the form was opened again without saving anything, and the fields, the defaults and the buttons were the same:
 
-- **"Аудио" (audio):** a hidden `input[type=file]` with `accept` "audio/mpeg, audio/mp4, audio/x-m4a, .mp3, .m4a" - selector `input[type=file][accept*="audio"]` for the parts method of SKILL.md. After the `input` and `change` events the form shows "Загрузка 8 %… 98 %" (uploading) and then the buttons "Заменить" (replace) and "Удалить" (delete). A 38.7 MB file in five parts took about a minute.
+- **"Аудио" (audio):** up to 500 MB, the form recommends MP3 at 128 kbps, 44,100 Hz, CBR. A hidden `input[type=file]` with `accept` "audio/mpeg, audio/mp4, audio/x-m4a, .mp3, .m4a" - selector `input[type=file][accept*="audio"]` for the parts method of SKILL.md. After the `input` and `change` events the form shows "Загрузка 8 %… 98 %" (uploading) and then the buttons "Заменить" (replace) and "Удалить" (delete). A 38.7 MB file in five parts took about a minute.
 - **Cover:** the second hidden `input[type=file]`, `accept` "image/png, image/jpeg"; the form asks for a square from 1400x1400 to 3000x3000. Under 10 MB it goes with `file_upload` straight into the field.
 - **"Название" (title):** `input[name=name]`.
 - **"Краткое описание" (short description):** `textarea[name=subtitle]`, and there are two: a visible one under the title and a hidden one after the number. Fill the visible one with `form_input`; the hidden one gets the same text. Read both when checking.

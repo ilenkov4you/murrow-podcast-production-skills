@@ -14,9 +14,9 @@ Three to five lines: who she is, why this conversation now, how to address her, 
 | Part | Minutes | From the start |
 |---|---|---|
 | Opening and introduction | 5 | 0:05 |
-| Block 1 | 12 | 0:17 |
-| Block 2 (most disputed) | 15 | 0:32 |
-| Block 3 | 10 | 0:42 |
+| Block 1 - the agreed topic | 12 | 0:17 |
+| Block 2 (most disputed) - the agreed topic | 15 | 0:32 |
+| Block 3 - her other work | 10 | 0:42 |
 | Five quick ones | 8 | 0:50 |
 | Finale | 5 | 0:55 |
 

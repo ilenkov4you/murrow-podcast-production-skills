@@ -39,8 +39,10 @@ Each block stands on a thesis that can be argued. Under the thesis, write in one
 > Right for: every "no" keeps the list coherent and the budget alive.
 > Right against: the book that makes a small press is often the one nobody else would take.
 
-## 4. The order of blocks
+## 4. What the blocks are about, and their order
 
+- **The topic agreed with the guest gets most of the conversation.** If the invitation named a topic (a project, a book, a company), give it at least two blocks, about 40% of the conversation, and let the opening or the finale touch it; the guest's other work fits around it, not next to it as an equal. A real case: the invitation named the guest's bookshop, the run sheet gave the shop one block of three, and the host wrote: "too little about the shop, though it interests me most, and that is what we agreed to talk about".
+- **A recent change in the guest's life** - a new job, a move, a second project - gets a question about how it fits with the main topic ("You took the new job in the summer: how do you combine it with the shop?"), not just a reserve question or an open question to the host. A real case: the host swapped a block for one about the guest's new job and asked to add how she manages to combine the two.
 - Blocks go by rising tension: the most disputed one in the middle, not at the start and not at the end.
 - The final question returns to the subject of the opening: the conversation closes the circle (after Robert McKee, "Story").
 

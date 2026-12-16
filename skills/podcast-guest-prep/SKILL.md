@@ -29,6 +29,7 @@ All questions to the host go in the first message, before the research: an answe
   - who introduces the host to the guest and through whom the messages go. Someone who passes messages is not the guest: the guest is the person the host confirmed, even if the messages go through someone else;
   - what the host is ready to talk about in the recording, and the host's own view on the topic, if it is not in the host's materials.
 - Questions without options (time, how they met, why the host values the guest) go as text in the same first message as the questions with options. Ask them all at once, not one by one.
+- Don't ask what the request or your sources already answer. A question about what the conversation covers comes with your recommendation as the first option: the host decides, but does not plan the episode for you.
 - The answers go into all three files.
 
 **Several guests in one task** (several candidates prepared at once): the common questions - which of them to invite, the format, the default form of address, remote or in person - are asked once by the session that hands out the work, in one message. The preparation of each guest works with placeholders for these answers, takes the answers from that session and does not repeat the common questions: it asks only about its own guest.
@@ -49,7 +50,12 @@ The task for each agent names the guest (name, where they work, known channels a
 
 ## 2. Guest notes
 
-`guest.md` from `references/guest.md`, from the agents' files and the host's answers: in short; audience by platform with numbers and dates; career in the guest's own words; their work; what they said on the subject of the show's segment; positions; recent posts; interviews and guest appearances over the last year; connection with the host; what to avoid; hooks for questions; what is not checked. Keep it short: the host reads it once before the recording. Every number with its platform and date, every quote with its date and link, as the agent wrote them.
+`guest.md` from `references/guest.md`, from the agents' files and the host's answers: in short; audience by platform with numbers and dates; career in the guest's own words; their work; what they said on the subject of the show's segment; positions; recent posts; interviews and guest appearances over the last year; connection with the host; what to avoid; hooks for questions; what is not checked. Keep it short: the host reads it once before the recording. Every number with its platform and date, every quote with its date and link, the guest's current role with its source and date, as the agent wrote them.
+
+- Who the guest did the main project with (co-founders, partners, family) goes into "In short".
+- A namesake - another company, magazine or event with the same or a similar name - gets a line "not to be confused with ..." with the source, and the two never share one line as the same thing.
+- Painful business topics go into "Avoid" next to the personal ones: a deal that fell through, what became of a project after the guest left it. A topic in "Avoid" does not come back as a hook, a block or a reserve question.
+- The run sheet takes facts only from the notes: a fact without a source in `guest.md` does not go into a question or a host's line.
 
 ## 3. Run sheet
 
@@ -59,7 +65,7 @@ The task for each agent names the guest (name, where they work, known channels a
 - timing - by `show.md`; by default 55 minutes of conversation and a 75-minute slot, from the median length of conversational book shows with guests, which run from 43 to 95 minutes; change it in `show.md` if your show runs shorter or longer;
 - the opening;
 - the introduction of the guest - from the host's answers about how they met and why the host values the guest;
-- two or three blocks, each on a disputed thesis, with the host's own lines from the host's posts or notes where there are any;
+- two or three blocks, each on a disputed thesis, with the host's own lines from the host's posts or notes where there are any. The topic agreed with the guest takes at least two blocks, about 40% of the conversation; a recent change in the guest's life (a new job, a move) gets a question about how it fits with that topic (`references/questions.md`, section 4);
 - the show's regular segment from `show.md` (for a book show, a quick-fire round about books; another show has its own), marked `[blitz]` in its heading if it is a quick-fire round;
 - the finale, which returns to the opening;
 - reserve questions from the guest's posts;
