@@ -57,6 +57,8 @@ npx skills add ilenkov4you/murrow-podcast-production-skills
 
 It asks which agents to install for (or name them: `-a github-copilot gemini-cli`). The two background agents (`podcast-editor`, `guest-researcher`) work only in Claude Code; in other tools, the main session runs the same steps. Tested on macOS with GitHub Copilot CLI 1.0.127 and Gemini CLI 0.73.0: each found the skills, installed the environment and built the mp3 of a short recording by itself.
 
+**Gemini CLI**, as an extension with the four skills: `gemini extensions install https://github.com/ilenkov4you/murrow-podcast-production-skills`. Gemini CLI reads the two files in `agents/` as its own subagents, rejects them and says so during install; the skills work anyway.
+
 By hand: copy the four folders in `skills/` into `~/.claude/skills/` (or `.claude/skills/` of a project, or your agent's skills folder) and the two files in `agents/` into `~/.claude/agents/`. The skills work without the agents; the agents keep hours of Whisper and ffmpeg output and dozens of research pages out of your main session.
 
 Then install the environment once. Ask the agent "Set up the podcast transcription environment", or run `setup.sh` from the `podcast-transcription` skill yourself (`sh skills/podcast-transcription/scripts/setup.sh` in a clone of this repository). It puts Python 3.12, Whisper, yt-dlp and ffmpeg into `~/.local/whisper-env` without Homebrew, apt or admin rights. The first transcription downloads the Whisper model (about 1.5 GB).
@@ -105,6 +107,8 @@ Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (witho
 
 ```
 .claude-plugin/               plugin.json and marketplace.json
+plugin.json                   the same plugin for GitHub Copilot CLI (Agent Plugins 1.0)
+gemini-extension.json         the four skills as a Gemini CLI extension
 skills/
   podcast-editing/            the editing procedure (SKILL.md) and its scripts
     scripts/

@@ -1,6 +1,6 @@
 {
   "name": "podcast-production",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Podcast production skills from guest research to a published episode: guest notes and questions, transcript, cuts, a ready mp3 and release checks. Works in Claude Code, GitHub Copilot and other AI agents.",
   "author": {
     "name": "Dmitrii Ilenkov",
