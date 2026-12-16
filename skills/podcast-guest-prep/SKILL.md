@@ -1,0 +1,124 @@
+---
+name: podcast-guest-prep
+description: Prepare a podcast interview with a guest - research notes on the guest, a host run sheet with questions that draw stories, a question check and a message to the guest; use when asked to prepare for the interview with my guest, research my guest or write questions for the guest. Not for editing (podcast-editing), transcripts (podcast-transcription) or release (podcast-release).
+license: MIT
+compatibility: Python 3.10+ for the question check, standard library only. Web search and page fetching for the research - without them the skill works from files the host gives. Subagents are optional.
+---
+
+# Podcast guest prep
+
+From a guest's name to three files in the episode folder: guest notes (`guest.md`), the host's run sheet (`run-sheet.md`) and drafts for the guest (`for-guest.md` - a message and a document with the questions and a recording checklist). The material is collected by the `guest-researcher` agent (`agents/guest-researcher.md` of this plugin); the session asks the host, writes the files and checks the questions. The host sends everything to the guest: the skill only drafts.
+
+Below `<skill>` is the folder of this SKILL.md (Claude Code fills it in as `${CLAUDE_SKILL_DIR}`; other agents give it when they load the skill) and `$S` is `<skill>/scripts`. Templates and the rules for questions are in `<skill>/references/`: `show.md`, `guest.md`, `run-sheet.md`, `for-guest.md`, `questions.md`.
+
+## Before you start
+
+- **Show settings.** Find `show.md` in the podcast project (the root of the project or the folder with the episodes). It holds the show's name, the regular segment, the timing, the tone of the host's messages, the country and language of the audience, topics dangerous for guests, and where episode files live. If there is no such file, ask the host the questions of `references/show.md` in the first message (next item) and create `show.md` from the template with the host's answers; what the host did not say stays "not decided". Don't invent the show's segment or tone.
+- **The episode folder.** Search for the guest's name in the episode folders before creating one: episode numbers change, and a second folder for the same guest with another number gets lost. The folder layout is the one the editing uses (podcast-editing, "Before you start"): md files in Git, no media.
+- **What the project already knows.** Search for the guest's name (in Latin and in the guest's own script, if it differs), their company and their channels in the project's notes and in the folders of earlier episodes. Pass what you found to the researcher: a hint from an old note is often right, and a researcher that doesn't know about it may miss it.
+
+## Questions to the host - right away, not at the end
+
+All questions to the host go in the first message, before the research: an answer that arrives after the run sheet is written means rewriting it.
+
+- **If the guest is not invited yet** (a candidate from a list, a reader who wrote in), the first question is whether to invite them at all, with "no" among the options. Time, how to address the guest and where to send the invitation are asked only after "yes".
+- Then, in the same message:
+  - the recording time and the tool;
+  - how to address the guest - by first name or formally (in Russian "ты" or "вы");
+  - how the host met the guest and why the host values them - for the introduction;
+  - who introduces the host to the guest and through whom the messages go. Someone who passes messages is not the guest: the guest is the person the host confirmed, even if the messages go through someone else;
+  - what the host is ready to talk about in the recording, and the host's own view on the topic, if it is not in the host's materials.
+- Questions without options (time, how they met, why the host values the guest) go as text in the same first message as the questions with options. Ask them all at once, not one by one.
+- The answers go into all three files.
+
+**Several guests in one task** (several candidates prepared at once): the common questions - which of them to invite, the format, the default form of address, remote or in person - are asked once by the session that hands out the work, in one message. The preparation of each guest works with placeholders for these answers, takes the answers from that session and does not repeat the common questions: it asks only about its own guest.
+
+## 1. Research
+
+The `guest-researcher` agent collects the material in two parts that run in parallel, one agent per part:
+
+- **"web"** - the guest's books and other work, their website, interviews and guest appearances on other podcasts over the last 12 months, the audience by platform (a number, what was measured, the platform and the date), YouTube numbers with `curl` without a browser;
+- **"telegram"** - the guest's Telegram channel through its public feed `t.me/s/<channel>`, if the guest has one: career in their own words, positions, recent posts. Skip this part if the guest has no channel.
+
+The task for each agent names the guest (name, where they work, known channels and sites), the part, what the project already knows about the guest (previous section), the guest's country if known, the topics dangerous for guests from `show.md`, a temporary folder and the result file. The rules of the research - the web archive for a search hint that leads to another page, a number with its platform and date, a fact in the source's own word, no hooks on topics dangerous for the guest in their country - live in the agent: don't repeat them in the task. The agent writes facts with links and hooks for questions; it does not write questions.
+
+- **No subagents** (GitHub Copilot CLI, Gemini CLI and other agents without them): read `agents/guest-researcher.md` of this plugin and do the two parts yourself, one after the other, each into its own file.
+- **No web search or page fetching:** work with what the host gave as files (the guest's site saved as a page, posts, a bio, earlier interviews), say so in the first line of `guest.md` and in the message to the host, and put everything that needs the web into "Not checked".
+- **Posts behind a login** (LinkedIn, Instagram, Threads and the like) are not open to the agent. If the host named such a platform ("look at her LinkedIn"), collect the posts in the host's browser where the session has one (in Claude Code, the Claude in Chrome extension), or ask the host to save the posts to a file, and pass the file to the agent.
+- When you write the notes and the run sheet, you too don't write "not found" about a search hint that leads to another page without checking the web archive: the live page may have changed, and the archived copy may still hold the interview (the agent's rule "A search hint that leads to another page").
+
+## 2. Guest notes
+
+`guest.md` from `references/guest.md`, from the agents' files and the host's answers: in short; audience by platform with numbers and dates; career in the guest's own words; their work; what they said on the subject of the show's segment; positions; recent posts; interviews and guest appearances over the last year; connection with the host; what to avoid; hooks for questions; what is not checked. Keep it short: the host reads it once before the recording. Every number with its platform and date, every quote with its date and link, as the agent wrote them.
+
+## 3. Run sheet
+
+`run-sheet.md` from `references/run-sheet.md`:
+
+- the main thing before the recording;
+- timing - by `show.md`; by default 55 minutes of conversation and a 75-minute slot, from the median length of conversational book shows with guests, which run from 43 to 95 minutes; change it in `show.md` if your show runs shorter or longer;
+- the opening;
+- the introduction of the guest - from the host's answers about how they met and why the host values the guest;
+- two or three blocks, each on a disputed thesis, with the host's own lines from the host's posts or notes where there are any;
+- the show's regular segment from `show.md` (for a book show, a quick-fire round about books; another show has its own), marked `[blitz]` in its heading if it is a quick-fire round;
+- the finale, which returns to the opening;
+- reserve questions from the guest's posts;
+- checklists before and after the recording;
+- what is still to clarify with the host.
+
+### Questions that draw stories
+
+The full rules with examples are in `references/questions.md`. In short:
+
+- **No hypothetical questions** - no "What would you do if...", "If you could...", "Imagine...", "Where do you see yourself...", in Russian "Что бы вы...", "Если бы..." - about an imagined choice or the future, neither in the run sheet nor in the guest document.
+- **In every block except the quick-fire segment, at least one question about a choice between two good things the guest has already made** ("When you started the first shelves, what won out: ... or ...?", "What tipped it?") **or about the gap between what they expected and what happened** ("What did you expect, and what actually happened?"): character shows in a choice under pressure, while "Tell us about..." gets an opinion, not a story (Robert McKee, "Story").
+- **Under each block's disputed thesis, why each side is right, one sentence each:** a thesis where only one side is right gives no argument (Donald Maass, "The Fire in Fiction").
+- **Blocks by rising tension**, the most disputed one in the middle; the final question returns to the subject of the opening.
+- **Self-check before the host sees the questions**, every question against four checks:
+  - the realities of the guest's country - no service, chain, law or habit that doesn't exist where the guest lives;
+  - no questions where the guest judges topics dangerous for them in their country (pressure, censorship, the authorities), even through someone else's post they shared;
+  - every question is clear without context and not forced to fit a post;
+  - the answer interests a listener outside the guest's city.
+
+### The question check
+
+Before showing anything to the host, run the script on the run sheet and on the guest document:
+
+```bash
+python3 -I $S/check_questions.py run-sheet.md
+python3 -I $S/check_questions.py --errors-only for-guest.md
+```
+
+- `error` - a hypothetical question. There must be no "error" lines: rewrite the question about a choice already made or about what happened, and run the script again.
+- `warning` - a block with questions, none of them about a choice already made or about expectation and result. Reread the block and add such a question; if the block already has one in other words, leave it - the script looks for words, not meaning.
+- Blocks are the sections under markdown headings. The quick-fire segment is skipped if its heading has `[blitz]` (or "blitz", "lightning round", "rapid-fire", "quick-fire"); another name - `--skip "<regular expression>"`. Quotes of the guest's own words go in block quotes (`>`) or quotation marks, questions to the host between `<!-- check:skip -->` and `<!-- check:end -->`: the script does not check them.
+- The script reads Russian and English. `python3 -I $S/check_questions.py --help` lists the options. It only reads files.
+
+## 4. Message and document for the guest
+
+`for-guest.md` from `references/for-guest.md`: the message to the guest (a draft, not sent) and a document with the questions and the recording checklist.
+
+- The tone, language and sign-off are from `show.md`: write the way the host writes to people, not like a business letter. If `show.md` has no sample of the host's messages, ask the host for one.
+- **If the guest is not invited yet, the first message is only the invitation.** The time, the document with the questions, preparation, arrangements and "topics you don't want to touch" go in the second message, after the guest said yes.
+- The question of the show's segment that needs the guest to prepare (for a book show, "three books on your subject") goes into the guest document in advance, so the guest has time to remember.
+- The recording checklist is in the template: headphones, a quiet room, light, a cable, power, a phone backup recording sent as a file, claps on camera for the editor. Fill in the tool and how the guest sends the backup from `show.md`.
+- **The host sends.** Suggest sending the document two or three days before the recording: the guest needs time.
+
+## 5. Showing the host
+
+Show the host the three files and ask for notes. In the same message:
+
+- the open questions to the host from the run sheet ("To clarify with the host");
+- what the research could not check (a platform behind a login, a namesake to rule out);
+- when to send the document to the guest - two or three days before the recording.
+
+## After the recording
+
+- Write into `show.md`, section "What worked", which questions gave stories and which fell flat: the rules for questions come from notes on run sheets, and only recordings show whether they hold for your show.
+- Titles named in the show's segment (books, films, tools) go into the episode description (podcast-editing, `description.md`).
+
+## Files
+
+- `show.md` - show settings, one per podcast (`references/show.md`).
+- `guest.md`, `run-sheet.md`, `for-guest.md` - in the episode folder, one set per guest (`references/guest.md`, `references/run-sheet.md`, `references/for-guest.md`).
+- The researcher's files - in the temporary folder from its task; what matters goes into `guest.md`.
