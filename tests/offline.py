@@ -2,7 +2,7 @@
 #   check_questions.py  - hypothetical questions and blocks without a question about a choice, English and Russian
 #   feed_check.py       - a local RSS feed against local mp3 files: size, length, number, the next number
 #   catalog_links.py    - parsing of Apple, Spotify and Pocket Casts answers on saved samples
-#   tests/test_*.py     - the editing scripts that need no Whisper (sound check, overlaps), each on synthetic sound
+#   tests/test_*.py     - the editing scripts that need no Whisper (sound check, overlaps, fillers), each on synthetic sound
 # Runs on macOS, Linux and Windows; GitHub Actions runs it after tests/smoke.py (.github/workflows/smoke.yml).
 #   python tests/offline.py [workdir]
 # ffmpeg (FFMPEG, ~/.local/whisper-env or PATH) makes real mp3 files and lets feed_check.py compare lengths;

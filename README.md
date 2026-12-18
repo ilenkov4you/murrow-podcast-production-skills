@@ -17,7 +17,7 @@ The audio side works with any recording. The video side expects a Zoom recording
 
 ## What you get from one recording
 
-- **An mp3** at -16 LUFS with a true peak under -1 dBTP: teaser, title music, the conversation with slips and long pauses cut, short cross-fades at the joins, the room's own sound in the pauses instead of digital silence, outro music if you want it, cover art and tags.
+- **An mp3** at -16 LUFS with a true peak under -1 dBTP: teaser, title music, the conversation with slips and long pauses cut (and, for a tight edit, hesitation sounds and stutters), short cross-fades at the joins, the room's own sound in the pauses instead of digital silence, outro music if you want it, cover art and tags.
 - **A 16:9 video** at -14 LUFS from a Zoom recording: both speakers side by side with name labels, the same cuts, a title card; `.srt` subtitles; a sync check of picture against sound after every cut.
 - **Vertical 9:16 clips** with burned-in subtitles and a hook title.
 - **Texts**: a description with chapters and the books or links mentioned, a transcript with speakers and timestamps (speakers come from Zoom's separate audio tracks, if you record them), and `editing.md` with every cut, the reason for it and a "What to check" list for the human.
@@ -109,7 +109,7 @@ Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (witho
 ## How the editing goes
 
 1. `trw.py` -> `words.json`; `gaps.py` and `regap.py` -> `words-final.json` with lost speech restored; `audio_check.py` suggests `audio_pre`, the sound cleanup, and the host picks it after a listen.
-2. Claude reads the conversation (`text_out.py source`) and writes `plan.json`: start, end and every cut with a reason. `plan.py` turns it into the list of kept pieces in `edl.json`.
+2. Claude reads the conversation (`text_out.py source`) and writes `plan.json`: start, end and every cut with a reason. For a tight edit, `fillers.py` adds candidates: hesitation sounds Whisper doesn't write, stutters, broken-off words. `plan.py` turns `plan.json` into the list of kept pieces in `edl.json`.
 3. `build.py` builds the mp3 (and the video, subtitles and `timemap.json`); `shorts.py` builds the clips.
 4. Checks: length, loudness and peak of each file, loudness against an earlier episode (`compare_with`), frame count, `sync.py`, overlaps (`overlaps.py`). Texts: `editing.md` (cut table and "What to check"), `description.md` with chapters, `shorts.md`, and the transcript (`speakers.py` with separate tracks).
 
@@ -129,6 +129,7 @@ skills/
       plan.py                 cut plan (plan.json) -> kept pieces, boundaries snapped to silence, long pauses shortened
       audio_check.py          sound check: noise, hum, clicks, sibilance -> a suggested audio_pre with before/after samples
       overlaps.py             places where both people talk at once, from Zoom's separate audio tracks
+      fillers.py              candidates for a tight edit: hesitation sounds Whisper didn't write, fillers, stutters
       build.py                mp3, 16:9 video, .srt subtitles, timemap.json from edl.json
       shorts.py               vertical 9:16 clips with burned-in subtitles and a hook title
       speakers.py             speakers from Zoom's separate audio tracks -> transcript with names and timestamps
@@ -163,7 +164,7 @@ agents/
   guest-researcher.md         collects material on a guest: the web, or a public Telegram channel
 tests/smoke.py                the whole chain on a short speech file; GitHub Actions runs it on Linux, Windows and macOS
 tests/offline.py              the question check, the feed check, parsing of saved directory responses and the test_*.py
-                              files (sound check, overlaps), all offline
+                              files (sound check, overlaps, fillers), all offline
 ```
 
 ## Limitations
