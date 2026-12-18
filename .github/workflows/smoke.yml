@@ -2,7 +2,7 @@ name: smoke test
 
 # Installs the environment with setup.sh and runs tests/smoke.py (Whisper, mp3, video, subtitles, a vertical clip)
 # on Linux, Windows and macOS: mlx-whisper on Apple Silicon and faster-whisper elsewhere;
-# then tests/offline.py (question check, feed check, catalog answers, sound check, overlaps, fillers) without the network.
+# then tests/offline.py (question check, feed check, catalog answers, sound check, overlaps, fillers, build edge cases) without the network.
 on:
   push:
   pull_request:

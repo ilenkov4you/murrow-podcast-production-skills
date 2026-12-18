@@ -164,7 +164,7 @@ agents/
   guest-researcher.md         collects material on a guest: the web, or a public Telegram channel
 tests/smoke.py                the whole chain on a short speech file; GitHub Actions runs it on Linux, Windows and macOS
 tests/offline.py              the question check, the feed check, parsing of saved directory responses and the test_*.py
-                              files (sound check, overlaps, fillers), all offline
+                              files (sound check, overlaps, fillers, build edge cases), all offline
 ```
 
 ## Limitations

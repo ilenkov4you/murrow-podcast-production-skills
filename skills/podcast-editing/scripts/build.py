@@ -176,8 +176,8 @@ def room_tone(x, n, rng):
             i = j
         else:
             i += 1
-    if not runs:  # no quiet run of 0.2 s: the quietest frames one by one
-        runs = [(k * hop, (k + 1) * hop) for k in np.argsort(np.where(live, lv, 1e9))[:50]]
+    if not runs:  # no quiet run of 0.2 s: a noise gate zeroed the pauses, and its room sound is silence
+        return np.zeros(n, dtype=np.float32)
     xf = int(SR * 0.02)
     out = np.zeros(0, dtype=np.float32)
     while len(out) < n + xf:
@@ -199,7 +199,9 @@ def audio():
         run([FF, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{lo}", "-to", f"{hi}", "-i", SRC,
              "-vn", "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", raw])
     w = wave.open(raw)
-    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+    w.close()
+    x *= 1 / 32768  # in place: an hour at 48 kHz is 0.7 GB, and "/ 32768" would hold a second copy
     fade = int(SR * 0.012)
     ramp = np.linspace(0, 1, fade, dtype=np.float32)
     idx = lambda t: int(round((t - lo) * SR))
@@ -215,9 +217,11 @@ def audio():
                 hj.append(0)
             elif k1 == k2 == "src":
                 g = a2 - b1
-                hj.append(-1 if abs(g) <= 1 else min(h, max(1, g // 2)))
+                hj.append(-1 if abs(g) <= 1 else min(h, g // 2) if g > 0 else h)  # g < 0: teaser pieces out of order
             else:
                 hj.append(h)
+            if hj[-1] > 0:  # no longer than either core, and only as far as the source reaches
+                hj[-1] = min(hj[-1], b1 - a1, b2 - a2, a2 if k2 == "src" else h, len(x) - b1 if k1 == "src" else h)
         out = np.zeros(sum(b - a for _, a, b in segs), dtype=np.float32)
         pos = 0
         for i, (k, a, b) in enumerate(segs):
@@ -233,16 +237,15 @@ def audio():
             if hl > 0:
                 y[:2 * hl] *= np.sin(np.linspace(0, np.pi / 2, 2 * hl, dtype=np.float32))
             elif hl == 0:
-                y[:fade] *= ramp
+                f_ = min(fade, len(y) // 2); y[:f_] *= ramp[:f_]
             if hr > 0:
                 y[-2 * hr:] *= np.cos(np.linspace(0, np.pi / 2, 2 * hr, dtype=np.float32))
-            elif hr == 0:
-                y[-fade:] *= ramp[::-1]
+            elif hr == 0 and len(y) >= 2:
+                f_ = min(fade, len(y) // 2); y[-f_:] *= ramp[::-1][-f_:]
             out[pos - el:pos - el + len(y)] += y
             pos += b - a
         return out
 
-    rng = np.random.default_rng(0)  # the same room sound on every rebuild
     tz_seg = [("src", idx(s), idx(e)) for s, e in teaser]
     mn_seg = [("src", idx(s), idx(e)) for s, e in keep]
     tz_n = sum(b - a for _, a, b in tz_seg)  # where the pause after the teaser starts, in samples
@@ -250,15 +253,19 @@ def audio():
     for tag, gap in (("video", card), ("mp3", gap_mp3)):
         if tag not in TRACKS:
             continue
+        rng = np.random.default_rng(0)  # the same room sound on every rebuild, with or without the other track
         y = joined(tz_seg + [("gap", 0, int(round(gap * SR)))] + mn_seg)
         k = int(0.8 * SR)
         y[-k:] *= np.linspace(1, 0, k, dtype=np.float32)  # fade at the end of the episode
         speech_n[tag] = len(y)
-        if outro_len(tag):  # room for the outro music after the last words
-            y = np.concatenate([y, np.zeros(int(round(outro_len(tag) * SR)), dtype=np.float32)])
         p = os.path.join(OUT, f"edit-{tag}.wav")
         ww = wave.open(p, "wb"); ww.setnchannels(1); ww.setsampwidth(2); ww.setframerate(SR)
-        ww.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); ww.close()
+        m = SR * 60  # a minute at a time: the whole hour at once takes 2 GB more memory on an 8 GB machine
+        for i in range(0, len(y), m):
+            ww.writeframes((np.clip(y[i:i + m], -1, 1) * 32767).astype(np.int16).tobytes())
+        ww.writeframes(b"\0\0" * int(round(outro_len(tag) * SR)))  # room for the outro music after the last words
+        ww.close()
+        del y
     # loudness
     pre = E.get("audio_pre", "highpass=f=70")
     max_tp = float(E.get("max_tp", -1.0))  # true peak limit for the finished file, dBTP
@@ -346,7 +353,9 @@ def audio():
             os.replace(tmp, dst)
         print(f"{tag}: was {m['input_i']} LUFS (LRA {m['input_lra']}), now {m2['input_i']} LUFS, peak {m2['input_tp']} dBTP, limiter {lim:.3f} -> {dst}")
         prev = E.get("compare_with")
-        if tag == "mp3" and prev:
+        if tag == "mp3" and prev and not os.path.isfile(os.path.expanduser(prev)):
+            print(f"compare: {prev} not found - loudness not compared")
+        elif tag == "mp3" and prev:
             # An earlier episode side by side: loudness (LUFS) and loudness range (LRA, LU). Equal LUFS with a different LRA
             # or a brighter voice can still sound louder; the numbers settle whether the target was met.
             r = run([FF, "-hide_banner", "-i", os.path.expanduser(prev), "-af", "loudnorm=print_format=json", "-f", "null", "-"])
