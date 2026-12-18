@@ -2,6 +2,7 @@
 #   check_questions.py  - hypothetical questions and blocks without a question about a choice, English and Russian
 #   feed_check.py       - a local RSS feed against local mp3 files: size, length, number, the next number
 #   catalog_links.py    - parsing of Apple, Spotify and Pocket Casts answers on saved samples
+#   tests/test_*.py     - the editing scripts that need no Whisper (sound check, overlaps), each on synthetic sound
 # Runs on macOS, Linux and Windows; GitHub Actions runs it after tests/smoke.py (.github/workflows/smoke.yml).
 #   python tests/offline.py [workdir]
 # ffmpeg (FFMPEG, ~/.local/whisper-env or PATH) makes real mp3 files and lets feed_check.py compare lengths;
@@ -185,6 +186,11 @@ with open(feed, "rb") as f:
 check("feed: latest regular episode", cl.select(items, latest=True)[0]["guid"] == "guid-3")
 check("feed: by number", cl.select(items, number=2)[0]["guid"] == "guid-2")
 print(f"ok    catalog_links.py parsing: {len(checks)} checks")
+
+# The editing scripts that need no Whisper: every test_*.py next to this file, each in its own work folder.
+TESTS = os.path.dirname(os.path.abspath(__file__))
+for t in sorted(f for f in os.listdir(TESTS) if f.startswith("test_") and f.endswith(".py")):
+    run(0, os.path.join(TESTS, t), os.path.join(W, t[:-3]))
 
 print("ffmpeg:", FF or "not found, lengths not compared")
 if failed:

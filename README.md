@@ -17,7 +17,7 @@ The audio side works with any recording. The video side expects a Zoom recording
 
 ## What you get from one recording
 
-- **An mp3** at -16 LUFS with a true peak under -1 dBTP: teaser, title music, the conversation with slips and long pauses cut, cover art and tags.
+- **An mp3** at -16 LUFS with a true peak under -1 dBTP: teaser, title music, the conversation with slips and long pauses cut, short cross-fades at the joins, the room's own sound in the pauses instead of digital silence, outro music if you want it, cover art and tags.
 - **A 16:9 video** at -14 LUFS from a Zoom recording: both speakers side by side with name labels, the same cuts, a title card; `.srt` subtitles; a sync check of picture against sound after every cut.
 - **Vertical 9:16 clips** with burned-in subtitles and a hook title.
 - **Texts**: a description with chapters and the books or links mentioned, a transcript with speakers and timestamps (speakers come from Zoom's separate audio tracks, if you record them), and `editing.md` with every cut, the reason for it and a "What to check" list for the human.
@@ -35,7 +35,8 @@ Editing a conversation by hand means listening to the whole recording in an audi
 
 - cuts are decided by reading the transcript, each with a reason, and every cut boundary is moved to the quietest point nearby;
 - the build is a script driven by a json "recipe", so a change of music, title card or a returned piece is a rebuild in minutes, and every version of the episode can be rebuilt from Git;
-- the checks a human tends to skip are scripted: lost speech in the transcript, loudness and true peak of each file, picture-to-sound sync after every cut.
+- the sound is cleaned by measurement: `audio_check.py` measures background noise, hum, rumble, clicks and sibilance of each track and suggests a gentle filter chain, every filter with its reason, plus 30-second before and after samples at one loudness for the host to hear; with a finished episode as a reference, it also evens out the colour of the voice;
+- the checks a human tends to skip are scripted: lost speech in the transcript, loudness and true peak of each file, loudness side by side with an earlier episode, picture-to-sound sync after every cut, and, with Zoom's separate tracks, every place where both people talk at once.
 
 The human keeps the decisions: format, music, disputed cuts. The agent writes them into "What to check" instead of deciding.
 
@@ -107,10 +108,10 @@ Settings: the transcription language is `--lang <code>` or `WHISPER_LANG` (witho
 
 ## How the editing goes
 
-1. `trw.py` -> `words.json`; `gaps.py` and `regap.py` -> `words-final.json` with lost speech restored.
+1. `trw.py` -> `words.json`; `gaps.py` and `regap.py` -> `words-final.json` with lost speech restored; `audio_check.py` suggests `audio_pre`, the sound cleanup, and the host picks it after a listen.
 2. Claude reads the conversation (`text_out.py source`) and writes `plan.json`: start, end and every cut with a reason. `plan.py` turns it into the list of kept pieces in `edl.json`.
 3. `build.py` builds the mp3 (and the video, subtitles and `timemap.json`); `shorts.py` builds the clips.
-4. Checks: length, loudness and peak of each file, frame count, `sync.py`. Texts: `editing.md` (cut table and "What to check"), `description.md` with chapters, `shorts.md`, and the transcript (`speakers.py` with separate tracks).
+4. Checks: length, loudness and peak of each file, loudness against an earlier episode (`compare_with`), frame count, `sync.py`, overlaps (`overlaps.py`). Texts: `editing.md` (cut table and "What to check"), `description.md` with chapters, `shorts.md`, and the transcript (`speakers.py` with separate tracks).
 
 ## What's inside
 
@@ -126,6 +127,8 @@ skills/
       regap.py                re-transcribes those places and patches the words in
       text_out.py             conversation as text: in source time (to read) or in episode time (for the transcript)
       plan.py                 cut plan (plan.json) -> kept pieces, boundaries snapped to silence, long pauses shortened
+      audio_check.py          sound check: noise, hum, clicks, sibilance -> a suggested audio_pre with before/after samples
+      overlaps.py             places where both people talk at once, from Zoom's separate audio tracks
       build.py                mp3, 16:9 video, .srt subtitles, timemap.json from edl.json
       shorts.py               vertical 9:16 clips with burned-in subtitles and a hook title
       speakers.py             speakers from Zoom's separate audio tracks -> transcript with names and timestamps
@@ -159,13 +162,14 @@ agents/
   podcast-editor.md           runs the editing mechanics of one episode in the background
   guest-researcher.md         collects material on a guest: the web, or a public Telegram channel
 tests/smoke.py                the whole chain on a short speech file; GitHub Actions runs it on Linux, Windows and macOS
-tests/offline.py              the question check, the feed check and parsing of saved directory responses, all offline
+tests/offline.py              the question check, the feed check, parsing of saved directory responses and the test_*.py
+                              files (sound check, overlaps), all offline
 ```
 
 ## Limitations
 
 - The video layout is fixed: a Zoom recording of two people side by side, each tile cropped to 8:9 for the 16:9 video and to 9:8 for vertical clips stacked on top of each other. One speaker or three and more need changes in `build.py` and `shorts.py`. Audio-only episodes have no such limit.
-- Speakers are told apart only with Zoom's separate audio tracks ("Record a separate audio file for each participant"); `speakers.py` handles two. Audio processing is a high-pass filter, an optional compressor, loudness and a limiter, without noise reduction.
+- Speakers are told apart only with Zoom's separate audio tracks ("Record a separate audio file for each participant"); `speakers.py` handles two. Audio processing is chosen by measurement: high-pass, a hum notch, de-click, gentle noise reduction, de-essing and an EQ toward a reference episode, then loudness and a limiter. Room echo is not removed: none of these filters does that. Where both people talk at once, the shared track keeps the overlap; `overlaps.py` lists such places for a listen and changes no sound.
 - Video is 25 fps; loudness targets are -16 LUFS for the mp3 and -14 LUFS for the video, set in the code.
 - The agent can't hear the result: the music, the joins and disputed cuts need a human listen, and the skill always asks for one.
 - The built-in list of phrases Whisper hallucinates over silence is English; for other languages add your own with `check.py --phrases` (a ready list for Russian: `skills/podcast-transcription/hallucinations-ru.txt`).

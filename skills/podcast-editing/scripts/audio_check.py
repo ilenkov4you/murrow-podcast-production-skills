@@ -36,8 +36,8 @@
 # afftdn delays the sound by 25 ms and firequalizer by its delay: the chain ends with atrim/apad that take the delay
 #   back, so the sound stays in sync with the picture and is not shorter than before.
 # adeclick takes about 2 minutes per hour of sound on an idle M1 (up to 7 under load), adeclip about as long, the
-#   rest of the chain under 20 seconds. build.py runs audio_pre 3-5 times per track, so with adeclick the sound of an
-#   hour-long episode builds 12-20 minutes longer on an idle machine.
+#   rest of the chain under 20 seconds. build.py applies audio_pre once per track (into out/clean-<track>.wav), so with
+#   adeclick the sound of an hour-long episode builds 2-7 minutes longer.
 # Room echo (reverberation) is not removed: no filter of this chain does that. A high-pass, a notch and a noise
 #   reduction leave the echo as it is; a reference EQ only evens out the colour of the room.
 # Exit code 0; 2 if a file can't be read.
