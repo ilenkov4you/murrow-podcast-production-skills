@@ -268,8 +268,16 @@ def audio():
             print(f"{tag}: not built (--track {o.track})")
             continue
         src = os.path.join(OUT, f"edit-{tag}.wav")
+        # audio_pre once into a 32-bit float wav: the loudness fitting below runs the sound 3-5 times, and with the slow
+        # filters audio_check.py may suggest (adeclick: about 2 minutes per hour of sound) that was 12-20 minutes more.
+        # Filters that delay the sound (afftdn, firequalizer) are trimmed back by audio_check.py at the end of its chain.
+        p_ = "anull"
+        if pre and pre != "anull":
+            clean = os.path.join(OUT, f"clean-{tag}.wav")
+            run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", pre, "-c:a", "pcm_f32le", clean])
+            src = clean
         # loudness: measure after pre-processing, exact gain to the target and a peak limiter
-        r = run([FF, "-hide_banner", "-i", src, "-af", f"{pre},loudnorm=I={target}:TP=-1.5:LRA=11:print_format=json",
+        r = run([FF, "-hide_banner", "-i", src, "-af", f"{p_},loudnorm=I={target}:TP=-1.5:LRA=11:print_format=json",
                  "-f", "null", "-"])
         m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
         gain = target - float(m["input_i"])
@@ -292,7 +300,7 @@ def audio():
             else:
                 for _ in range(3):  # the limiter lowers loudness a little - make up for it
                     ln = f"volume={gain:.2f}dB,alimiter=limit={lim}:attack=5:release=60:level=false"
-                    r = run([FF, "-hide_banner", "-i", src, "-af", f"{pre},{ln},loudnorm=print_format=json", "-f", "null", "-"])
+                    r = run([FF, "-hide_banner", "-i", src, "-af", f"{p_},{ln},loudnorm=print_format=json", "-f", "null", "-"])
                     got = float(json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])["input_i"])
                     if abs(got - (target + corr)) < 0.3:
                         break
@@ -301,7 +309,7 @@ def audio():
             mus = [(w, off) for w, off in ((music_clip(tag, target, lim), tz_n),
                                            (music_clip(tag, target, lim, "outro_music"), speech_n[tag])) if w]
             if mus:
-                ins, fc = [], [f"[0:a]{pre},{ln}[s]"]
+                ins, fc = [], [f"[0:a]{p_},{ln}[s]"]
                 for i, (w, off) in enumerate(mus, 1):
                     ins += ["-i", w]
                     fc.append(f"[{i}:a]adelay=delays={off}S:all=1[m{i}]")
@@ -310,7 +318,7 @@ def audio():
                 run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, *ins, "-filter_complex", ";".join(fc),
                      "-map", "[a]", *codec, *meta, dst])
             else:
-                run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", f"{pre},{ln}", *codec, *meta, dst])
+                run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", f"{p_},{ln}", *codec, *meta, dst])
             r = run([FF, "-hide_banner", "-i", dst, "-af", "loudnorm=print_format=json", "-f", "null", "-"])
             m2 = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
             tp, fi = float(m2["input_tp"]), float(m2["input_i"])
