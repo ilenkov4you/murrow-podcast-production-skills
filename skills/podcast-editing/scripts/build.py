@@ -5,8 +5,13 @@
 #   overwrite it. Build progress is printed line by line, so a background log can be read during the build and
 #   nothing is lost if the build is stopped.
 # What it does:
-#   1. Sound: cuts the pieces by samples (numpy) with short fades at the joins, teaser + pause + main part.
-#      Video gets a pause for the title card (card_sec), mp3 a short pause (mp3_gap_sec).
+#   1. Sound: cuts the pieces by samples (numpy), teaser + pause + main part. At each join the pieces cross-fade
+#      (xfade_ms, default 40 ms, equal power): the piece before runs half the fade past its end and the piece after
+#      starts half the fade before its start, so the length of the episode and the video sync do not change; joins
+#      used to be a 12 ms fade to zero and back, and the room sound dropped out at every cut. xfade_ms 0 - the old fades.
+#      Video gets a pause for the title card (card_sec), mp3 a short pause (mp3_gap_sec); the pause is filled with
+#      the room sound of the recording itself (room_tone, default true), not digital silence.
+#      Outro music (outro_music) goes after the last words; the video holds the title card (or outro_card) under it.
 #      Title music (card_music) is laid into the pause after the teaser after loudness is set,
 #      rel_db dB below the speech target, with the same limiter; speech pre-processing (70 Hz high-pass, compressor)
 #      does not touch the music.
@@ -21,6 +26,8 @@
 #      corrections with ^ or $ to the text of a single subtitle. The loudness of the finished file is measured, and a
 #      deviation of more than LOUD_TOL leads to one more pass with corrected gain.
 #   5. timemap.json - how source time maps to episode time (for timestamps in the description and transcript).
+#   6. compare_with in edl.json (the mp3 of an earlier episode): loudness and loudness range of both files side by side,
+#      so a listener's "this one is louder" can be checked by numbers.
 # edl.json keys: see examples/edl.example.json next to the skill.
 import os, sys
 if os.name == "nt" and not sys.flags.utf8_mode:  # Windows: read and write files as UTF-8
@@ -78,6 +85,17 @@ for (s1, e1), (s2, e2) in zip(keep, keep[1:]):
 tz_len = sum(e - s for s, e in teaser)
 main_len = sum(e - s for s, e in keep)
 main_off = tz_len + card  # where the main part starts in the video
+XF = float(E.get("xfade_ms", 40)) / 1000  # cross-fade at the joins, seconds; 0 - a 12 ms fade to zero and back
+ROOM = bool(E.get("room_tone", True))  # fill the pause after the teaser with the room sound of the recording
+
+
+def outro_len(tag):
+    """Length of the outro music for video or mp3 (a whole number of frames, like the title card); 0 without it."""
+    M = E.get("outro_music")
+    if not M:
+        return 0.0
+    M = {**M, **M.get(tag, {})}
+    return snap(float(M["end"]) - float(M.get("start", 0)))
 
 
 def run(cmd, **kw):
@@ -100,33 +118,77 @@ def src2out(t, video=True):
 
 timemap = {"teaser": teaser, "keep": keep, "card_sec": card, "mp3_gap_sec": gap_mp3,
            "teaser_len": tz_len, "main_offset_video": main_off, "main_offset_mp3": tz_len + gap_mp3,
-           "video_len": main_off + main_len, "mp3_len": tz_len + gap_mp3 + main_len}
+           "outro_video": outro_len("video"), "outro_mp3": outro_len("mp3"),
+           "video_len": main_off + main_len + outro_len("video"), "mp3_len": tz_len + gap_mp3 + main_len + outro_len("mp3")}
 json.dump(timemap, open(os.path.join(OUT, "timemap.json"), "w"), indent=1)
 hms = lambda t: f"{int(t)//3600}:{int(t)%3600//60:02d}:{t%60:05.2f}"
 print(f"teaser {tz_len:.1f} s, main part {hms(main_len)} ({len(keep)} pieces), video {hms(main_off+main_len)}")
 
 
 # ---------- sound ----------
-def music_clip(tag, target, lim):
-    """Title music: a stretch of the track with a fade, loudness rel_db below the speech target, limiter as for speech. -> wav or None."""
-    M = E.get("card_music")
+def music_clip(tag, target, lim, key="card_music"):
+    """Title or outro music: a stretch of the track with a fade, loudness rel_db below the speech target, limiter as for speech. -> wav or None.
+    fade_out_at is counted from the start of the stretch, as in card_music."""
+    M = E.get(key)
     if not M:
         return None
     M = {**M, **M.get(tag, {})}  # separate end and fade_out_at for video or mp3, if given
     f = os.path.expanduser(M["file"])
     s0, s1, fo = float(M.get("start", 0)), float(M["end"]), float(M["fade_out_at"])
-    gap = card if tag == "video" else gap_mp3
-    assert s1 - s0 <= gap + 1e-6, f"music {s1 - s0} s is longer than the pause {gap} s"
+    if key == "card_music":
+        gap = card if tag == "video" else gap_mp3
+        assert s1 - s0 <= gap + 1e-6, f"music {s1 - s0} s is longer than the pause {gap} s"
+    else:
+        s1 = s0 + outro_len(tag)  # the outro is a whole number of frames, so the picture under it ends with the sound
     af = (f"atrim={s0}:{s1},asetpts=PTS-STARTPTS,aformat=sample_rates={SR}:channel_layouts=mono,"
-          f"afade=t=in:d=0.02,afade=t=out:st={fo}:d={s1 - s0 - fo:.3f}")
+          f"afade=t=in:d={float(M.get('fade_in', 0.02))},afade=t=out:st={fo}:d={s1 - s0 - fo:.3f}")
     r = run([FF, "-hide_banner", "-i", f, "-af", f"{af},loudnorm=print_format=json", "-f", "null", "-"])
     mi = float(json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])["input_i"])
     g = target + float(M.get("rel_db", -2)) - mi
-    out = os.path.join(OUT, f"music-{tag}.wav")
+    out = os.path.join(OUT, f"music-{tag}.wav" if key == "card_music" else f"outro-{tag}.wav")
     run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", f, "-af",
          f"{af},volume={g:.2f}dB,alimiter=limit={lim}:attack=5:release=60:level=false", "-c:a", "pcm_s16le", out])
-    print(f"music {tag}: {mi:.1f} LUFS -> {target + float(M.get('rel_db', -2)):.1f} LUFS, {s1 - s0:.2f} s")
+    print(f"{'music' if key == 'card_music' else 'outro'} {tag}: {mi:.1f} LUFS -> {target + float(M.get('rel_db', -2)):.1f} LUFS, {s1 - s0:.2f} s")
     return out
+
+
+def room_tone(x, n, rng):
+    """n samples of the room sound of the recording: the quietest 20 ms frames above digital silence, taken in runs
+    of at least 0.2 s and joined with 20 ms cross-fades in random order (a short loop repeated would be heard)."""
+    hop = int(SR * 0.02)
+    m = len(x) // hop
+    lv = np.empty(m, dtype=np.float32)
+    for k in range(0, m, 30000):  # by 10 minutes: an hour of 48 kHz squared at once does not fit in 8 GB beside the rest
+        blk = x[k * hop:min(m, k + 30000) * hop].reshape(-1, hop)
+        lv[k:k + len(blk)] = 10 * np.log10((blk * blk).mean(1) + 1e-18)
+    live = lv > -90  # digital silence is not room sound
+    if live.sum() < 10:
+        return np.zeros(n, dtype=np.float32)
+    quiet = live & (lv < np.percentile(lv[live], 5) + 3)
+    runs, i = [], 0
+    while i < m:
+        if quiet[i]:
+            j = i
+            while j < m and quiet[j]:
+                j += 1
+            if j - i >= 10:
+                runs.append((i * hop, j * hop))
+            i = j
+        else:
+            i += 1
+    if not runs:  # no quiet run of 0.2 s: the quietest frames one by one
+        runs = [(k * hop, (k + 1) * hop) for k in np.argsort(np.where(live, lv, 1e9))[:50]]
+    xf = int(SR * 0.02)
+    out = np.zeros(0, dtype=np.float32)
+    while len(out) < n + xf:
+        a, b = runs[rng.integers(len(runs))]
+        seg = x[a:b].astype(np.float32)
+        if len(out) >= xf and len(seg) > 2 * xf:
+            t = np.linspace(0, np.pi / 2, xf, dtype=np.float32)
+            out[-xf:] = out[-xf:] * np.cos(t) + seg[:xf] * np.sin(t)
+            seg = seg[xf:]
+        out = np.concatenate([out, seg])
+    return out[:n]
 
 
 def audio():
@@ -140,22 +202,60 @@ def audio():
     x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     fade = int(SR * 0.012)
     ramp = np.linspace(0, 1, fade, dtype=np.float32)
+    idx = lambda t: int(round((t - lo) * SR))
+    h = int(round(SR * XF / 2))
 
-    def piece(s, e):
-        y = x[int(round((s - lo) * SR)):int(round((e - lo) * SR))].copy()
-        y[:fade] *= ramp
-        y[-fade:] *= ramp[::-1]
-        return y
+    def joined(segs):
+        """segs: [("src", a, b)] - samples a..b of the source, or [("gap", 0, n)] - n samples of the pause after the teaser.
+        The result is exactly as long as the cores laid end to end: a cross-fade borrows its half from the cut material
+        on each side, which plan.py has put at the quietest point. Pieces that touch in the source are joined as they are."""
+        hj = []  # half-length of the cross-fade at each join; 0 - the old 12 ms fades; -1 - no fade at all
+        for (k1, a1, b1), (k2, a2, b2) in zip(segs, segs[1:]):
+            if h == 0 or ("gap" in (k1, k2) and not ROOM):
+                hj.append(0)
+            elif k1 == k2 == "src":
+                g = a2 - b1
+                hj.append(-1 if abs(g) <= 1 else min(h, max(1, g // 2)))
+            else:
+                hj.append(h)
+        out = np.zeros(sum(b - a for _, a, b in segs), dtype=np.float32)
+        pos = 0
+        for i, (k, a, b) in enumerate(segs):
+            hl = hj[i - 1] if i > 0 else 0
+            hr = hj[i] if i < len(segs) - 1 else 0
+            el, er = max(hl, 0), max(hr, 0)
+            if k == "src":
+                y = x[a - el:b + er].copy()
+            elif ROOM:
+                y = room_tone(x, b - a + el + er, rng)
+            else:
+                y = np.zeros(b - a, dtype=np.float32)
+            if hl > 0:
+                y[:2 * hl] *= np.sin(np.linspace(0, np.pi / 2, 2 * hl, dtype=np.float32))
+            elif hl == 0:
+                y[:fade] *= ramp
+            if hr > 0:
+                y[-2 * hr:] *= np.cos(np.linspace(0, np.pi / 2, 2 * hr, dtype=np.float32))
+            elif hr == 0:
+                y[-fade:] *= ramp[::-1]
+            out[pos - el:pos - el + len(y)] += y
+            pos += b - a
+        return out
 
-    tz = [piece(s, e) for s, e in teaser]
-    mn = [piece(s, e) for s, e in keep]
-    sil = lambda sec: np.zeros(int(round(sec * SR)), dtype=np.float32)
+    rng = np.random.default_rng(0)  # the same room sound on every rebuild
+    tz_seg = [("src", idx(s), idx(e)) for s, e in teaser]
+    mn_seg = [("src", idx(s), idx(e)) for s, e in keep]
+    tz_n = sum(b - a for _, a, b in tz_seg)  # where the pause after the teaser starts, in samples
+    speech_n = {}
     for tag, gap in (("video", card), ("mp3", gap_mp3)):
         if tag not in TRACKS:
             continue
-        y = np.concatenate(tz + [sil(gap)] + mn) if tz else np.concatenate([sil(gap)] + mn)
+        y = joined(tz_seg + [("gap", 0, int(round(gap * SR)))] + mn_seg)
         k = int(0.8 * SR)
         y[-k:] *= np.linspace(1, 0, k, dtype=np.float32)  # fade at the end of the episode
+        speech_n[tag] = len(y)
+        if outro_len(tag):  # room for the outro music after the last words
+            y = np.concatenate([y, np.zeros(int(round(outro_len(tag) * SR)), dtype=np.float32)])
         p = os.path.join(OUT, f"edit-{tag}.wav")
         ww = wave.open(p, "wb"); ww.setnchannels(1); ww.setsampwidth(2); ww.setframerate(SR)
         ww.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes()); ww.close()
@@ -197,11 +297,17 @@ def audio():
                     if abs(got - (target + corr)) < 0.3:
                         break
                     gain += target + corr - got
-            mus = music_clip(tag, target, lim)
+            # title music in the pause right after the teaser, outro music after the last words (offsets in samples)
+            mus = [(w, off) for w, off in ((music_clip(tag, target, lim), tz_n),
+                                           (music_clip(tag, target, lim, "outro_music"), speech_n[tag])) if w]
             if mus:
-                off = sum(len(p) for p in tz)  # the pause for the title card starts right after the teaser (in samples)
-                run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-i", mus, "-filter_complex",
-                     f"[0:a]{pre},{ln}[s];[1:a]adelay=delays={off}S:all=1[m];[s][m]amix=inputs=2:duration=first:normalize=0[a]",
+                ins, fc = [], [f"[0:a]{pre},{ln}[s]"]
+                for i, (w, off) in enumerate(mus, 1):
+                    ins += ["-i", w]
+                    fc.append(f"[{i}:a]adelay=delays={off}S:all=1[m{i}]")
+                fc.append("[s]" + "".join(f"[m{i}]" for i in range(1, len(mus) + 1)) +
+                          f"amix=inputs={len(mus) + 1}:duration=first:normalize=0[a]")
+                run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, *ins, "-filter_complex", ";".join(fc),
                      "-map", "[a]", *codec, *meta, dst])
             else:
                 run([FF, "-y", "-hide_banner", "-loglevel", "error", "-i", src, "-af", f"{pre},{ln}", *codec, *meta, dst])
@@ -231,6 +337,16 @@ def audio():
                  "-disposition:v", "attached_pic", tmp])
             os.replace(tmp, dst)
         print(f"{tag}: was {m['input_i']} LUFS (LRA {m['input_lra']}), now {m2['input_i']} LUFS, peak {m2['input_tp']} dBTP, limiter {lim:.3f} -> {dst}")
+        prev = E.get("compare_with")
+        if tag == "mp3" and prev:
+            # An earlier episode side by side: loudness (LUFS) and loudness range (LRA, LU). Equal LUFS with a different LRA
+            # or a brighter voice can still sound louder; the numbers settle whether the target was met.
+            r = run([FF, "-hide_banner", "-i", os.path.expanduser(prev), "-af", "loudnorm=print_format=json", "-f", "null", "-"])
+            mp = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
+            di, dl = float(m2["input_i"]) - float(mp["input_i"]), float(m2["input_lra"]) - float(mp["input_lra"])
+            print(f"compare: this {m2['input_i']} LUFS, LRA {m2['input_lra']} LU; {os.path.basename(prev)} {mp['input_i']} LUFS, "
+                  f"LRA {mp['input_lra']} LU" + (" - WARNING: loudness differs by more than 0.5 dB" if abs(di) > 0.5 else "")
+                  + (f" - loudness range differs by {dl:+.1f} LU (more - quiet and loud passages further apart)" if abs(dl) > 2 else ""))
 
 
 # ---------- video ----------
@@ -256,11 +372,13 @@ def layout(inp, out, z):
             f"{lab(E['layout']['left_name'], 40)},{lab(E['layout']['right_name'], 1000)},setsar=1[{out}]")
 
 
-def card_filter(inp, out):
-    C = E["card"]
+def card_filter(inp, out, C=None, length=None):
+    """The title card (or the outro card: C is outro_card or card, length is the outro length)."""
+    C = C or E["card"]
+    length = card if length is None else length
     if C.get("image"):
-        return (f"[{inp}]scale=1920:1080,fps={FPS},trim=end_frame={round(card*FPS)},setpts=PTS-STARTPTS,"
-                f"fade=t=in:st=0:d=0.4,fade=t=out:st={card-0.5}:d=0.5,"
+        return (f"[{inp}]scale=1920:1080,fps={FPS},trim=end_frame={round(length*FPS)},setpts=PTS-STARTPTS,"
+                f"fade=t=in:st=0:d=0.4,fade=t=out:st={length-0.5}:d=0.5,"
                 f"setsar=1,format=yuv420p[{out}]")
     font_b = vc.filter_path(os.path.expanduser(C["font_bold"])); font_r = vc.filter_path(os.path.expanduser(C["font_regular"]))
     lines = []
@@ -269,7 +387,14 @@ def card_filter(inp, out):
         lines.append(f"drawtext=fontfile='{font_b if bold else font_r}':text='{txt}':x=(w-text_w)/2:y=(h/2)+({dy}):"
                      f"fontsize={size}:fontcolor={C.get('fg', 'white')}")
     return (f"[{inp}]" + ",".join(lines) +
-            f",fade=t=in:st=0:d=0.4,fade=t=out:st={card-0.4}:d=0.4,setsar=1,format=yuv420p[{out}]")
+            f",fade=t=in:st=0:d=0.4,fade=t=out:st={length-0.4}:d=0.4,setsar=1,format=yuv420p[{out}]")
+
+
+def card_input(C, length):
+    """ffmpeg input of a card: the image looped or a plain colour, length seconds."""
+    if C.get("image"):
+        return ["-loop", "1", "-framerate", str(FPS), "-t", f"{length+1}", "-i", os.path.expanduser(C["image"])]
+    return ["-f", "lavfi", "-t", f"{length}", "-i", f"color=c={C.get('bg', '0x161616')}:s=1920x1080:r={FPS}"]
 
 
 def video():
@@ -283,10 +408,7 @@ def video():
         fc.append(layout(f"t{i}raw", f"t{i}", zone_at(s)))
         parts.append(f"t{i}")
         n += 1
-    if E["card"].get("image"):
-        inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{card+1}", "-i", os.path.expanduser(E["card"]["image"])]
-    else:
-        inputs += ["-f", "lavfi", "-t", f"{card}", "-i", f"color=c={E['card'].get('bg', '0x161616')}:s=1920x1080:r={FPS}"]
+    inputs += card_input(E["card"], card)
     fc.append(card_filter(f"{n}:v", "card")); parts.append("card"); n += 1
     # main part: pieces are split at layout zone boundaries, each zone has its own input and crop
     groups = []
@@ -313,6 +435,10 @@ def video():
     tail = parts[-1]
     tail_len = sum(b - a for a, b in groups[-1][1])
     fc.append(f"[{tail}]fade=t=out:st={tail_len-0.8:.3f}:d=0.8[tailf]"); parts[-1] = "tailf"
+    if outro_len("video"):  # the outro music plays over the outro card (outro_card, or the title card)
+        oc = E.get("outro_card") or E["card"]
+        inputs += card_input(oc, outro_len("video"))
+        fc.append(card_filter(f"{n}:v", "outro", oc, outro_len("video"))); parts.append("outro"); n += 1
     # setpts after concat: without it a frame was lost at the join after a short piece (a layout zone of 1.4 seconds),
     # and the picture after the join ran one frame ahead of the sound
     fc.append("".join(f"[{p}]" for p in parts) + f"concat=n={len(parts)}:v=1:a=0,setpts=N/{FPS}/TB[v]")

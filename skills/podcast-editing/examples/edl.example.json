@@ -18,6 +18,16 @@
   "rel_db": -2,
   "mp3": {"end": 2.0, "fade_out_at": 1.4}
  },
+ "outro_music": {
+  "file": "~/Movies/my-podcast/brand/theme.mp3",
+  "start": 12.0,
+  "end": 20.0,
+  "fade_out_at": 5.5,
+  "rel_db": -2
+ },
+ "xfade_ms": 40,
+ "room_tone": true,
+ "compare_with": "~/Movies/my-podcast/00-previous-guest/out/my-podcast-00.mp3",
  "mp3_cover": "~/Movies/my-podcast/brand/cover-01.jpg",
  "mp3_tags": {"title": "01. Guest Name - topic of the episode", "artist": "My Podcast", "album": "My Podcast", "genre": "Podcast", "track": "1"},
  "audio_pre": "highpass=f=70,acompressor=threshold=0.0794:ratio=3:attack=8:release=200:knee=6",

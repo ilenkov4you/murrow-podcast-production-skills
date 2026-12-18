@@ -45,7 +45,7 @@ base = os.path.dirname(os.path.abspath(o.edl))
 T = json.load(open(o.timemap or os.path.join(base, E.get("out_dir", "out"), "timemap.json")))
 SRC = os.path.expanduser(E["src"])
 teaser, keep, off0 = T["teaser"], T["keep"], T["main_offset_video"]
-vlen = T["video_len"]
+vlen = T["video_len"] - T.get("outro_video", 0)  # the outro card after the last words has no source frames
 
 
 def zone_at(t):  # as in build.py

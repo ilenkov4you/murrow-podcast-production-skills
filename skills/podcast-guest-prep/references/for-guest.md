@@ -39,6 +39,7 @@ Before the call, please check a few things - it takes ten minutes:
 - Wear headphones, wired or wireless - anything but the laptop speakers, so there is no echo.
 - If you have an external microphone or a headset, use it. If not, headphones with a microphone are enough.
 - Sit in a quiet room: close the windows and the door, turn off the air conditioner and notifications, put your phone on silent.
+- Pick a small room with soft things in it - a sofa, curtains, a carpet, full bookshelves - rather than a kitchen or a bare room: bare walls give the echo that no editing removes later. Keep the microphone about a hand's width from your mouth, and don't tap the table it stands on.
 - Face a window or a lamp, not with your back to it. Camera at eye level.
 - Connect by cable if you can, or sit close to the router. Close other apps and tabs.
 - Plug your computer in.

@@ -90,14 +90,18 @@ final = os.path.join(W, "words-final.json")
 run(PY, "-I", os.path.join(ED, "regap.py"), "patch", words, os.path.join(W, "regap.json"), final, "--words-offset", "0")
 run(PY, "-I", os.path.join(ED, "text_out.py"), "source", final, os.path.join(W, "text.txt"))
 
-# 3. The episode: teaser, title card with text, main part with one cut, mp3, 16:9 video, subtitles.
+# 3. The episode: teaser, title card with text, main part with one cut (cross-faded), room sound in the pause,
+#    outro music over the title card, mp3, 16:9 video, subtitles.
 cut = ws[len(ws) // 2]["s"]
+music = os.path.join(W, "music.wav")
+run(FF, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "sine=f=330:d=6:sample_rate=48000", music)
 edl = {"src": src, "words": final, "words_offset": 0, "name": "smoke", "out_dir": "out",
        "teaser": [[round(ws[0]["s"], 2), round(ws[min(6, len(ws) - 1)]["e"], 2)]],
        "keep": [[0.2, round(cut - 0.5, 2)], [round(cut, 2), round(total - 0.3, 2)]],
        "card_sec": 2.0, "mp3_gap_sec": 1.0,
        "card": {"bg": "0x161616", "font_bold": FONT, "font_regular": FONT,
                 "lines": [["Smoke Test", 80, True, -60], ["Episode 1: it works", 40, False, 40]]},
+       "outro_music": {"file": music, "start": 0, "end": 3.0, "fade_out_at": 2.0, "rel_db": -4},
        "mp3_tags": {"title": "Smoke test", "artist": "podcast-editor"},
        "fixes": [["^Thanks for watching\\.?$", ""]],
        "layout": {"font": FONT, "label_size": 34, "left_name": "Host", "right_name": "Guest"},
@@ -114,6 +118,10 @@ assert abs(i + 16) < 1.0 and tp <= -0.9, "mp3 loudness or peak off target"
 i, tp = loudness(FF, mp4)
 print(f"video: {duration(FF, mp4):.2f} s, {i:.2f} LUFS, peak {tp:.2f} dBTP", flush=True)
 assert abs(i + 14) < 1.0, "video loudness off target"
+TM = json.load(open(os.path.join(out, "timemap.json"), encoding="utf-8"))
+for f, key in ((mp3, "mp3_len"), (mp4, "video_len")):  # cross-fades keep the length; the outro adds exactly its stretch
+    assert abs(duration(FF, f) - TM[key]) < 0.1, f"{os.path.basename(f)}: {duration(FF, f):.2f} s, timemap {TM[key]:.2f} s"
+assert TM["outro_mp3"] == 3.0 and TM["outro_video"] == 3.0, "outro length is not in timemap.json"
 print(open(srt, encoding="utf-8").read()[:300], flush=True)
 
 # 4. One vertical clip with burned-in subtitles.
