@@ -154,12 +154,13 @@ def music_clip(tag, target, lim, key="card_music"):
 
 def room_tone(x, n, rng):
     """n samples of the room sound of the recording: the quietest 20 ms frames above digital silence, taken in runs
-    of at least 0.2 s and joined with 20 ms cross-fades in random order (a short loop repeated would be heard)."""
+    of at least 0.2 s and joined with 20 ms cross-fades in random order (a short loop repeated would be heard).
+    x - the source as int16 samples."""
     hop = int(SR * 0.02)
     m = len(x) // hop
     lv = np.empty(m, dtype=np.float32)
     for k in range(0, m, 30000):  # by 10 minutes: an hour of 48 kHz squared at once does not fit in 8 GB beside the rest
-        blk = x[k * hop:min(m, k + 30000) * hop].reshape(-1, hop)
+        blk = x[k * hop:min(m, k + 30000) * hop].reshape(-1, hop).astype(np.float32) / 32768
         lv[k:k + len(blk)] = 10 * np.log10((blk * blk).mean(1) + 1e-18)
     live = lv > -90  # digital silence is not room sound
     if live.sum() < 10:
@@ -182,7 +183,7 @@ def room_tone(x, n, rng):
     out = np.zeros(0, dtype=np.float32)
     while len(out) < n + xf:
         a, b = runs[rng.integers(len(runs))]
-        seg = x[a:b].astype(np.float32)
+        seg = x[a:b].astype(np.float32) / 32768
         if len(out) >= xf and len(seg) > 2 * xf:
             t = np.linspace(0, np.pi / 2, xf, dtype=np.float32)
             out[-xf:] = out[-xf:] * np.cos(t) + seg[:xf] * np.sin(t)
@@ -199,9 +200,8 @@ def audio():
         run([FF, "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{lo}", "-to", f"{hi}", "-i", SRC,
              "-vn", "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", raw])
     w = wave.open(raw)
-    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
-    w.close()
-    x *= 1 / 32768  # in place: an hour at 48 kHz is 0.7 GB, and "/ 32768" would hold a second copy
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)  # kept as int16: an hour at 48 kHz is 0.35 GB,
+    w.close()                                                          # as float32 it would be 0.7 GB more
     fade = int(SR * 0.012)
     ramp = np.linspace(0, 1, fade, dtype=np.float32)
     idx = lambda t: int(round((t - lo) * SR))
@@ -229,7 +229,8 @@ def audio():
             hr = hj[i] if i < len(segs) - 1 else 0
             el, er = max(hl, 0), max(hr, 0)
             if k == "src":
-                y = x[a - el:b + er].copy()
+                y = x[a - el:b + er].astype(np.float32)
+                y *= 1 / 32768
             elif ROOM:
                 y = room_tone(x, b - a + el + er, rng)
             else:
