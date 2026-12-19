@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as the README says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not attach recordings, transcripts or guest names.
+  - type: input
+    id: what
+    attributes:
+      label: Skill or step
+      placeholder: podcast-transcription, cuts, mp3 build, release checks…
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got instead. Paste the error output if there is one.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Agent, operating system and Murrow version
+      placeholder: Claude Code 2.x, macOS 15, Murrow 1.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Logs, screenshots or a workaround you found.
